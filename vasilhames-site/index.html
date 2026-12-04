@@ -170,6 +170,15 @@ nav{overflow-x:auto;max-width:100%;scrollbar-width:none}nav a{white-space:nowrap
 .sec h2{margin:0;font-size:clamp(22px,2.6vw,28px);letter-spacing:-.03em}
 .kpi>span+span{display:block;margin-top:6px}
 [hidden]{display:none!important}
+.trp{margin-bottom:20px;padding:22px 24px}
+.trw{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.trh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.4fr);gap:10px;margin-bottom:12px}
+.trg{display:grid;gap:8px}
+.trr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end;padding:10px 12px;border-radius:14px;background:var(--fill)}
+.trr .prod{align-self:center}.trr label input{background:var(--card)}
+.trl{max-height:420px;overflow-y:auto}.mvh .acts{margin-left:auto}.mvi.tri{border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}
+@media(max-width:900px){.trw{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.trh{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tro{grid-column:1/-1}.trr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.trr .prod{grid-column:1/-1}}
 .calw{overflow-x:auto}
 .cal{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
 .cal th,.cal td{padding:0;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
@@ -304,15 +313,15 @@ nav{overflow-x:auto;max-width:100%;scrollbar-width:none}nav a{white-space:nowrap
 
 <main id="vF" hidden>
   <section class="hero simple">
-    <div><h1>Refugo</h1><p class="sub">Garrafas sem aproveitamento. Ao <b>separar</b>, elas saem do estoque de garrafas não triadas e ficam aqui até a <b>saída do refugo</b>.</p>
-      <div class="hbtn"><button class="btn pri" type="button" id="novoF1">+ Separar refugo</button><button class="btn" type="button" id="novoF2">Saída de refugo</button></div></div>
+    <div><h1>Refugo</h1><p class="sub">Garrafas sem aproveitamento. Elas entram aqui pela <b>triagem do dia</b> (aba Estoque 3D), saindo das garrafas não triadas, e ficam até a <b>saída do refugo</b>.</p>
+      <div class="hbtn"><button class="btn pri" type="button" id="novoF2">Saída de refugo</button><a class="btn" href="#estoque-3d">Lançar triagem ›</a><button class="btn" type="button" id="novoF1" hidden>+ Separar refugo</button></div></div>
   </section>
   <section class="kpis" id="kpisF"></section>
   <div class="tools">
     <input class="search" id="qF" type="search" placeholder="Buscar empresa, NF, placa ou observação" aria-label="Buscar refugo">
     <div class="chips" role="group" aria-label="Tipo" id="chF">
       <button type="button" data-s="" aria-pressed="true">Todos</button>
-      <button type="button" data-s="separacao" aria-pressed="false">Separações</button>
+      <button type="button" data-s="separacao" aria-pressed="false">Entradas no refugo</button>
       <button type="button" data-s="saida" aria-pressed="false">Saídas</button>
     </div>
   </div>
@@ -358,9 +367,9 @@ nav{overflow-x:auto;max-width:100%;scrollbar-width:none}nav a{white-space:nowrap
       <div class="stage" id="dia3d"><div class="msg" id="dMsg">Montando o pátio…</div><div class="hleg" id="dLeg"></div></div></section>
     <section><h3 class="sh">Movimento por produto <span class="small">em pallets</span></h3>
       <div class="tbl flat"><table class="dt"><thead><tr><th>Produto</th><th class="n">Início do dia</th><th class="n">Entrou</th><th class="n">Saiu</th><th class="n">Fim do dia</th><th class="mb"><span class="sr">Proporção</span></th></tr></thead><tbody id="dTab"></tbody></table></div>
-      <p class="small" style="margin:10px 0 0">Coca, Coca Zero e Fanta expedidas além do estoque próprio saem das garrafas não triadas, já triadas. Refugo separado também sai das garrafas não triadas.</p></section>
+      <p class="small" style="margin:10px 0 0">A triagem tira das garrafas não triadas e coloca no estoque de Coca, Coca Zero, Fanta ou garrafa de refugo. Se uma saída for maior que o estoque triado, o restante sai das garrafas não triadas.</p></section>
     <section class="two">
-      <div><h3 class="sh">O que entrou <span class="small" id="dEntN"></span></h3><div class="mv" id="dEnt"></div></div>
+      <div><h3 class="sh">O que entrou e foi triado <span class="small" id="dEntN"></span></h3><div class="mv" id="dEnt"></div></div>
       <div><h3 class="sh">O que saiu <span class="small" id="dSaiN"></span></h3><div class="mv" id="dSai"></div></div>
     </section>
     <footer class="sfoot"><span>Ciclon · Controle de Vasilhames</span><span id="dFoot"></span></footer>
@@ -370,6 +379,19 @@ nav{overflow-x:auto;max-width:100%;scrollbar-width:none}nav a{white-space:nowrap
 <main id="v3d" hidden>
   <h1>Estoque em 3D</h1>
   <p class="sub">Pallets que ainda estão no pátio, separados por produto. Clique num pallet para ver os dados da entrada.</p>
+  <section class="panel trp" id="triagem">
+    <div class="sec" style="margin:0 0 4px"><h2>Triagem do dia</h2><span class="small" id="trDisp"></span></div>
+    <p class="small" style="margin:0 0 16px">No fim do dia, informe quanto foi triado de cada tipo. A quantidade sai das <b>garrafas não triadas</b> e entra no estoque de cada produto.</p>
+    <div class="trw">
+      <form id="frmT" novalidate>
+        <div class="trh"><label>Data *<input type="date" name="data"></label><label>Horário<input type="time" name="hora"></label><label class="tro">Observação<input name="obs" placeholder="Opcional"></label></div>
+        <div class="trg" id="trRows"></div>
+        <div class="foot" style="margin-top:14px"><span class="hint" id="trTot"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" type="button" id="trCancel" hidden>Cancelar edição</button><button class="btn pri" type="submit" id="trBtn">Lançar triagem</button></span></div>
+        <div class="err" id="errT"></div>
+      </form>
+      <div class="trl"><h3 class="sh" style="font-size:16px">Triagens recentes</h3><div class="mv" id="trList"></div></div>
+    </div>
+  </section>
   <div class="wrap3d">
     <div class="fig" id="fig"><div class="msg" id="msg3d">Carregando o armazém…</div><div class="help">Arraste para girar · role para aproximar · clique no pallet</div></div>
     <aside class="side">
@@ -575,12 +597,14 @@ const CLEAN={
   U:(id,d)=>({id,usuario:String(d.usuario||''),nome:String(d.nome||''),admin:!!d.admin,ativo:d.ativo!==false,trocar:!!d.trocar}),
   W:(id,d)=>({id,nome:String(d.nome||''),funcao:['separador','empilhador','lider'].includes(d.funcao)?d.funcao:'separador',entrada:String(d.entrada||''),saida:String(d.saida||''),escala:String(d.escala||''),ativo:d.ativo!==false}),
   P:(id,d)=>{const dias={};if(d.dias&&typeof d.dias==='object')for(const [k,v] of Object.entries(d.dias))if(/^\d\d$/.test(k)&&v&&typeof v==='object')dias[k]={t:v.t?1:0,p:int0(v.p),c:int0(v.c)};return {id,mes:String(d.mes||''),func:String(d.func||''),dias}},
+  T:(id,d)=>{const it=(Array.isArray(d.itens)?d.itens:[]).map(i=>({produto:['coca','zero','fanta','refugo'].includes(i&&i.produto)?i.produto:'coca',pallets:int0(i&&i.pallets),caixas:int0(i&&i.caixas)})).filter(i=>i.pallets||i.caixas);
+    return {id,data:String(d.data||''),hora:String(d.hora||''),obs:String(d.obs||''),itens:it,pallets:sum(it,i=>i.pallets),caixas:sum(it,i=>i.caixas)}},
   L:(id,d)=>({id,em:String(d.em||''),uid:String(d.uid||''),nome:String(d.nome||''),acao:String(d.acao||''),alvo:String(d.alvo||''),resumo:String(d.resumo||''),antes:String(d.antes||'')})};
 const ICON={ed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
   del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>'};
 
 let started=false,T=null,db=null,canWrite=true,ME=null,usersReady=false,logsOn=false,fsE='',fsF='',editE=null,editS=null,editF=null,delAct=null,selId=null,REM=new Map(),modoL='login',alvoR=null;
-const D={E:[],S:[],F:[],U:[],L:[],W:[],P:[]},ALVO={E:'Entrada',S:'Saída',F:'Refugo',W:'Funcionário'};
+const D={E:[],S:[],F:[],U:[],L:[],W:[],P:[],T:[]},ALVO={E:'Entrada',S:'Saída',F:'Refugo',W:'Funcionário',T:'Triagem'};
 const asc=(a,b)=>(a.dataRec+a.horaRec).localeCompare(b.dataRec+b.horaRec);
 
 /* ---------- saldo ----------
@@ -590,32 +614,38 @@ function saldo(x={}){
   const o={},need={},used={};KEYS.forEach(k=>{o[k]={p:0,c:0};need[k]={p:0,c:0};used[k]={p:0,c:0}});
   const at=x.ate;(at?D.E.filter(r=>r.dataRec<=at):D.E).forEach(r=>r.itens.forEach(i=>{o[i.produto].p+=i.pallets;o[i.produto].c+=i.caixas}));
   const S=[...D.S.filter(s=>s.id!==x.skipS&&(!at||s.data<=at)),...(x.S||[])],F=[...D.F.filter(f=>f.id!==x.skipF&&(!at||f.data<=at)),...(x.F||[])],ov={p:0,c:0},sep={p:0,c:0};
+  const Tt=[...D.T.filter(t=>t.id!==x.skipT&&(!at||t.data<=at)),...(x.T||[])],tri={p:0,c:0,rp:0,rc:0};
+  Tt.forEach(t=>t.itens.forEach(i=>{tri.p+=i.pallets;tri.c+=i.caixas;used.garrafas.p+=i.pallets;used.garrafas.c+=i.caixas;
+    if(i.produto==='refugo'){tri.rp+=i.pallets;tri.rc+=i.caixas}else{o[i.produto].p+=i.pallets;o[i.produto].c+=i.caixas}}));
+  const tin={};KEYS.forEach(k=>tin[k]={p:o[k].p,c:o[k].c});
   S.forEach(s=>s.itens.forEach(i=>{need[i.produto].p+=i.pallets;need[i.produto].c+=i.caixas}));
   TRI.forEach(k=>['p','c'].forEach(q=>{const own=Math.min(Math.max(o[k][q],0),need[k][q]);used[k][q]+=own;used.garrafas[q]+=need[k][q]-own;ov[q]+=need[k][q]-own}));
   ['p','c'].forEach(q=>used.garrafas[q]+=need.garrafas[q]);
-  const ref={p:0,c:0,sp:0,sc:0};
+  const ref={p:tri.rp,c:tri.rc,sp:0,sc:0};
   F.forEach(f=>{if(f.tipo==='separacao'){sep.p+=f.pallets;sep.c+=f.caixas;used.garrafas.p+=f.pallets;used.garrafas.c+=f.caixas;ref.p+=f.pallets;ref.c+=f.caixas}else{ref.p-=f.pallets;ref.c-=f.caixas}});
   const est={};KEYS.forEach(k=>est[k]={p:o[k].p-used[k].p,c:o[k].c-used[k].c});
-  return {est,used,ref,ov,sep};
+  return {est,used,ref,ov,sep,tri,tin};
 }
 const estoque=()=>{const e=saldo().est;KEYS.forEach(k=>{e[k].p=Math.max(0,e[k].p);e[k].c=Math.max(0,e[k].c)});return e};
-function calc(){const {used}=saldo();REM=new Map();const ord=[...D.E].sort(asc);ord.forEach(r=>REM.set(r.id,r.itens.map(i=>({...i}))));
+function calc(){const {used}=saldo();REM=new Map();const ord=fontes().sort(asc);ord.forEach(r=>REM.set(r.id,r.itens.map(i=>({...i}))));
   KEYS.forEach(k=>{let p=used[k].p,c=used[k].c;for(const r of ord)for(const i of REM.get(r.id)){if(i.produto!==k)continue;const a=Math.min(p,i.pallets);i.pallets-=a;p-=a;const b=Math.min(c,i.caixas);i.caixas-=b;c-=b}})}
 const resto=r=>sum(REM.get(r.id)||[],i=>i.pallets);
-const pateo=()=>D.E.filter(r=>resto(r)>0).sort(asc).map(r=>({...r,itens:REM.get(r.id).filter(i=>i.pallets>0)}));
+const fontes=()=>[...D.E,...D.T.map(t=>{const it=t.itens.filter(i=>i.produto!=='refugo');return {id:'t:'+t.id,tri:t.id,dataRec:t.data,horaRec:t.hora||'',transportadora:'Triagem',nf:'',dt:'',placa:'',origem:t.obs,itens:it,pallets:sum(it,i=>i.pallets),caixas:sum(it,i=>i.caixas)}}).filter(f=>f.itens.length)];
+const pateo=()=>fontes().filter(r=>resto(r)>0).sort(asc).map(r=>({...r,itens:REM.get(r.id).filter(i=>i.pallets>0)}));
 
 /* ---------- textos do registro ---------- */
 const itxt=list=>list.map(i=>`${nome(i.produto)} ${i.pallets} plt/${i.caixas} cx`+(i.condicao?` (${COND[i.condicao]})`:'')).join(', ');
 const RES={E:r=>`NF ${r.nf} · DT ${r.dt} · placa ${r.placa||'—'} · ${r.transportadora||'—'} · ${itxt(r.itens)}`,
   S:s=>`NF Ciclon ${s.nf} · ${s.empresa} · placa ${s.placa} · ${itxt(s.itens)}`,
   W:w=>`${w.nome} · ${({separador:'Separador (ajudante)',empilhador:'Empilhador',lider:'Líder'})[w.funcao]} · ${w.entrada}–${w.saida} · escala ${w.escala}${w.ativo?'':' · inativo'}`,
+  T:t=>`Triagem de ${br(t.data)}: `+t.itens.map(i=>`${({coca:'Coca',zero:'Coca Zero',fanta:'Fanta',refugo:'Garrafa de refugo'})[i.produto]} ${i.pallets} plt/${i.caixas} cx`).join(', ')+(t.obs?' · '+t.obs:''),
   F:f=>f.tipo==='saida'?`Saída de refugo ${f.pallets} plt/${f.caixas} cx · ${f.empresa} · NF ${f.nf} · placa ${f.placa}`:`Separação de refugo ${f.pallets} plt/${f.caixas} cx${f.obs?' · '+f.obs:''}`};
 
 /* ---------- dados (Supabase) ---------- */
 const SB_URL='https://rplfoqfqiixlvtaezluu.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJwbGZvcWZxaWl4bHZ0YWV6bHV1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzk0ODEsImV4cCI6MjExMTc1NTQ4MX0.N1qcrdup_8QNizZf3paL4Zz-xGLYosEH7j-sKsp208U';
 const DOM_LOGIN='usuarios.vasilhames-ciclon.app';
 const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}}):null;
-const TAB={E:'entradas',S:'saidas',F:'refugo',W:'funcionarios',P:'ponto',U:'perfis',L:'logs'};
+const TAB={E:'entradas',S:'saidas',F:'refugo',W:'funcionarios',P:'ponto',U:'perfis',L:'logs',T:'triagem'};
 const toSnake=k=>k.replace(/[A-Z]/g,c=>'_'+c.toLowerCase()),toCamel=k=>k.replace(/_([a-z])/g,(_,c)=>c.toUpperCase());
 const fromRow=r=>{const o={};for(const k in r)o[toCamel(k)]=r[k];return o};
 const toRow=r=>{const o={};for(const k in r)if(k!=='id')o[toSnake(k)]=r[k];return o};
@@ -626,7 +656,7 @@ async function carregar(t){const q=t==='L'?sb.from(TAB.L).select('*').order('em'
   const {data,error}=await q;if(error)throw error;D[t]=(data||[]).map(r=>limpar(t,r))}
 async function carregarTudo(){
   sync('','Sincronizando…');
-  try{await Promise.all(['E','S','F','W','P','U'].map(carregar));if(ME&&ME.admin)await carregar('L');sync('on','Conectado')}
+  try{await Promise.all(['E','S','F','W','P','U','T'].map(carregar));if(ME&&ME.admin)await carregar('L');sync('on','Conectado')}
   catch(e){sync('off','Erro de conexão');$('#note').textContent='Não foi possível ler os dados. Verifique a internet e recarregue a página.'}
   renderAll();renderC();assinar();
 }
@@ -731,7 +761,7 @@ function barras(get,total){return `<div class="bars">${KEYS.map(k=>{const v=get(
 const OPTF='<option value="">Todos os produtos</option>'+KEYS.map(k=>`<option value="${k}">${P[k].n}</option>`).join('');
 $('#fpE').innerHTML=OPTF;$('#fpS').innerHTML=OPTF;
 
-function renderAll(){calc();renderE();renderS();renderF();renderW();render3dSide();renderDia();if(T&&!$('#v3d').hidden)build();buildHero()}
+function renderAll(){calc();renderE();renderS();renderF();renderW();renderT();render3dSide();renderDia();if(T&&!$('#v3d').hidden)build();buildHero()}
 
 function renderE(){
   const e=estoque(),tp=sum(KEYS,k=>e[k].p),tc=sum(KEYS,k=>e[k].c),mes=hoje().slice(0,7),m=D.E.filter(r=>r.dataRec.startsWith(mes));
@@ -762,19 +792,21 @@ function renderS(){
   $('#tabS').style.display=list.length?'':'none';
 }
 function renderF(){
-  const {ref,est}=saldo(),mes=hoje().slice(0,7),m=D.F.filter(f=>f.data.startsWith(mes));
+  const {ref,est}=saldo(),mes=hoje().slice(0,7);
+  const TF=D.T.map(t=>{const it=t.itens.filter(i=>i.produto==='refugo');return {id:'t:'+t.id,tri:t.id,tipo:'separacao',data:t.data,hora:t.hora,pallets:sum(it,i=>i.pallets),caixas:sum(it,i=>i.caixas),placa:'',nf:'',empresa:'',obs:t.obs}}).filter(f=>f.pallets||f.caixas);
+  const ALLF=[...D.F,...TF],m=ALLF.filter(f=>f.data.startsWith(mes));
   $('#kpisF').innerHTML=kpi('Refugo em estoque',fmt(Math.max(0,ref.p))+un('plt'),`<span>${fmt(Math.max(0,ref.c))} caixas</span>`)
-    +kpi('Separado no mês',fmt(sum(m.filter(f=>f.tipo==='separacao'),f=>f.pallets))+un('plt'))
+    +kpi('Entrou no refugo no mês',fmt(sum(m.filter(f=>f.tipo==='separacao'),f=>f.pallets))+un('plt'))
     +kpi('Expedido no mês',fmt(sum(m.filter(f=>f.tipo==='saida'),f=>f.pallets))+un('plt'))
     +kpi('Garrafas não triadas disponíveis',fmt(Math.max(0,est.garrafas.p))+un('plt'));
   const q=$('#qF').value.trim().toLowerCase();
-  const list=D.F.filter(f=>(!fsF||f.tipo===fsF)&&(!q||[f.empresa,f.nf,f.placa,f.obs].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.data+b.hora).localeCompare(a.data+a.hora));
+  const list=ALLF.filter(f=>(!fsF||f.tipo===fsF)&&(!q||[f.empresa,f.nf,f.placa,f.obs].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.data+b.hora).localeCompare(a.data+a.hora));
   $('#tbF').innerHTML=list.map(f=>`<tr>
     <td class="nw"><b>${br(f.data)}</b><br><span class="small">${esc(f.hora)}</span></td>
-    <td>${f.tipo==='saida'?'<span class="pill blue">Saída</span>':'<span class="pill gray">Separação</span>'}</td>
-    <td>${f.tipo==='saida'?`<b>${esc(f.empresa)}</b><br><span class="small">NF ${esc(f.nf)}</span> <span class="plate">${esc(f.placa)}</span>`:'<span class="small">Separado das garrafas não triadas</span>'}${f.obs?`<br><span class="small">${esc(f.obs)}</span>`:''}</td>
-    <td class="n">${fmt(f.pallets)}</td><td class="n">${fmt(f.caixas)}</td><td>${acoes('F',f.id)}</td></tr>`).join('');
-  const em=$('#emptyF');em.hidden=list.length>0;em.textContent=D.F.length?'Nenhum lançamento com esses filtros.':'Nenhum refugo lançado ainda.';
+    <td>${f.tipo==='saida'?'<span class="pill blue">Saída</span>':f.tri?'<span class="pill ok">Triagem</span>':'<span class="pill gray">Separação</span>'}</td>
+    <td>${f.tipo==='saida'?`<b>${esc(f.empresa)}</b><br><span class="small">NF ${esc(f.nf)}</span> <span class="plate">${esc(f.placa)}</span>`:`<span class="small">${f.tri?'Triado das garrafas não triadas':'Separado das garrafas não triadas'}</span>`}${f.obs?`<br><span class="small">${esc(f.obs)}</span>`:''}</td>
+    <td class="n">${fmt(f.pallets)}</td><td class="n">${fmt(f.caixas)}</td><td>${f.tri?acoes('T',f.tri):acoes('F',f.id)}</td></tr>`).join('');
+  const em=$('#emptyF');em.hidden=list.length>0;em.textContent=ALLF.length?'Nenhum lançamento com esses filtros.':'Nenhum refugo lançado ainda.';
   $('#tabF').style.display=list.length?'':'none';
 }
 $('#qE').addEventListener('input',renderE);$('#fpE').addEventListener('change',renderE);
@@ -783,7 +815,7 @@ $('#qF').addEventListener('input',renderF);
 const chips=(id,set,fn)=>document.querySelectorAll(id+' button').forEach(b=>b.addEventListener('click',()=>{set(b.dataset.s);document.querySelectorAll(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn()}));
 chips('#chE',v=>fsE=v,renderE);chips('#chF',v=>fsF=v,renderF);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ed)({E:abrirE,S:abrirS,F:abrirF,W:abrirW})[b.dataset.ed](b.dataset.id);
+  if(b.dataset.ed)({E:abrirE,S:abrirS,F:abrirF,W:abrirW,T:abrirT})[b.dataset.ed](b.dataset.id);
   if(b.dataset.del&&ME&&ME.admin){const t=b.dataset.del,r=D[t].find(x=>x.id===b.dataset.id);if(!r)return;delAct={t,id:r.id};
     $('#delT').textContent='Excluir '+ALVO[t].toLowerCase()+'?';$('#delTxt').textContent=RES[t](r)+'. Esta ação fica no registro e não pode ser desfeita.';$('#ovDel').classList.add('show')}
   if(b.hasAttribute('data-close'))b.closest('.ov').classList.remove('show');
@@ -925,14 +957,18 @@ window.addEventListener('hashchange',rota);
 function render3dSide(){
   const e=estoque(),pt=pateo(),rf=saldo().ref;
   $('#leg').innerHTML=KEYS.map(k=>`<div><i class="dot" style="background:${P[k].v}"></i><span>${P[k].n}</span><small>${fmt(e[k].p)} plt · ${fmt(e[k].c)} cx</small></div>`).join('')
-    +`<div><i class="dot" style="background:var(--mut)"></i><span>Refugo separado</span><small>${fmt(Math.max(0,rf.p))} plt · ${fmt(Math.max(0,rf.c))} cx</small></div>`;
-  $('#lst').innerHTML=pt.length?pt.map(r=>`<button data-sel="${esc(r.id)}" class="${r.id===selId?'sel':''}"><i class="dot" style="background:${r.itens.length>1?'linear-gradient('+r.itens.map(i=>P[i.produto].v).join(',')+')':P[r.itens[0].produto].v}"></i><span>${esc(r.transportadora)}<br><small>NF ${esc(r.nf)} · ${br(r.dataRec)}</small></span><small>${fmt(sum(r.itens,i=>i.pallets))} plt</small></button>`).join(''):'<p class="small" style="margin:0">Nenhum pallet no pátio agora.</p>';
+    +`<div><i class="dot" style="background:var(--mut)"></i><span>Garrafa de refugo</span><small>${fmt(Math.max(0,rf.p))} plt · ${fmt(Math.max(0,rf.c))} cx</small></div>`;
+  $('#lst').innerHTML=pt.length?pt.map(r=>`<button data-sel="${esc(r.id)}" class="${r.id===selId?'sel':''}"><i class="dot" style="background:${r.itens.length>1?'linear-gradient('+r.itens.map(i=>P[i.produto].v).join(',')+')':P[r.itens[0].produto].v}"></i><span>${r.tri?'Triagem':esc(r.transportadora)}<br><small>${r.tri?'Triado em '+br(r.dataRec):'NF '+esc(r.nf)+' · '+br(r.dataRec)}</small></span><small>${fmt(sum(r.itens,i=>i.pallets))} plt</small></button>`).join(''):'<p class="small" style="margin:0">Nenhum pallet no pátio agora.</p>';
   if(selId&&!pt.find(r=>r.id===selId))selId=null;detalhe();
 }
 $('#lst').addEventListener('click',e=>{const b=e.target.closest('button[data-sel]');if(b)selecionar(b.dataset.sel,true)});
 function detalhe(){
   const r=pateo().find(x=>x.id===selId),el=$('#det');
   if(!r){el.innerHTML='<h3>Detalhes</h3><p class="small" style="margin:0">Selecione um pallet no armazém ou na lista abaixo.</p>';return}
+  if(r.tri){el.innerHTML=`<h3>Triagem de ${br(r.dataRec)}</h3><p class="small" style="margin:0 0 6px">Ainda no pátio</p>${itensHTML(r.itens)}<dl style="margin-top:14px">
+   <dt>Triado em</dt><dd>${br(r.dataRec)} ${esc(r.horaRec)}</dd>${r.origem?`<dt>Observação</dt><dd>${esc(r.origem)}</dd>`:''}<dt>No pátio há</dt><dd>${dias(r)} dia(s)</dd></dl>
+   ${canWrite?'<button class="btn pri" style="width:100%;margin-top:14px;justify-content:center" id="detOut">Registrar saída</button>':''}`;
+    const b=$('#detOut');if(b)b.addEventListener('click',()=>abrirS(null,r.itens.map(i=>({produto:i.produto,pallets:i.pallets,caixas:i.caixas}))));return}
   el.innerHTML=`<h3>NF ${esc(r.nf)}</h3><p class="small" style="margin:0 0 6px">Ainda no pátio</p>${itensHTML(r.itens)}<dl style="margin-top:14px">
    <dt>Transportadora</dt><dd>${esc(r.transportadora)}</dd><dt>DT</dt><dd>${esc(r.dt)}</dd>
    <dt>Recebido</dt><dd>${br(r.dataRec)} ${esc(r.horaRec)}</dd><dt>Origem</dt><dd>${esc(r.origem)}</dd>
@@ -1160,6 +1196,41 @@ $('#frmP').addEventListener('submit',async e=>{e.preventDefault();const F=e.targ
   if(!F.t.checked&&(p||c)){$('#errP').textContent='Marque que trabalhou para registrar a separação.';return}
   try{await salvarPonto(pAlvo.w,pAlvo.dd,F.t.checked?{t:1,p,c}:null);$('#ovP').classList.remove('show')}catch(x){$('#errP').textContent='Não foi possível salvar.'}});
 
+/* ---------- triagem do dia ---------- */
+const TPROD=['coca','zero','fanta','refugo'];
+const TPN={coca:'Refpet Coca',zero:'Refpet Coca Zero',fanta:'Refpet Fanta',refugo:'Garrafa de refugo'},TPC={coca:'var(--coca)',zero:'var(--zero)',fanta:'var(--fanta)',refugo:'#8b7a6b'};
+function itensT(list){
+  const l=list.map(i=>`<div class="item"><i class="dot" style="background:${TPC[i.produto]}"></i><span>${TPN[i.produto].replace('Refpet ','')}</span><span class="q">${fmt(i.pallets)} plt</span><span class="q">${fmt(i.caixas)} cx</span></div>`).join('');
+  const t=list.length>1?`<div class="item t"><i></i><span>Total triado</span><span class="q">${fmt(sum(list,i=>i.pallets))} plt</span><span class="q">${fmt(sum(list,i=>i.caixas))} cx</span></div>`:'';
+  return `<div class="items">${l}${t}</div>`}
+let editT=null;const FT=$('#frmT');
+$('#trRows').innerHTML=TPROD.map(k=>`<div class="trr"><span class="prod"><i class="dot" style="background:${TPC[k]}"></i>${TPN[k]}</span>
+  <label>Pallets<input type="number" name="p_${k}" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+  <label>Caixas<input type="number" name="c_${k}" min="0" step="1" inputmode="numeric" placeholder="0"></label></div>`).join('');
+function lerT(){return TPROD.map(k=>({produto:k,pallets:int0(FT['p_'+k].value),caixas:int0(FT['c_'+k].value)})).filter(i=>i.pallets||i.caixas)}
+function totT(){const it=lerT(),s=saldo({skipT:editT});
+  $('#trTot').innerHTML=`Total triado: <b>${fmt(sum(it,i=>i.pallets))}</b> pallets · <b>${fmt(sum(it,i=>i.caixas))}</b> caixas`;
+  $('#trDisp').innerHTML=`Disponível para triar: <b>${fmt(Math.max(0,s.est.garrafas.p))}</b> plt · ${fmt(Math.max(0,s.est.garrafas.c))} cx`}
+function resetT(){editT=null;FT.reset();FT.data.value=hoje();FT.hora.value=agoraH();$('#trBtn').textContent='Lançar triagem';$('#trCancel').hidden=true;$('#errT').textContent='';totT()}
+function abrirT(id){const t=D.T.find(x=>x.id===id);if(!t)return;resetT();editT=id;FT.data.value=t.data;FT.hora.value=t.hora;FT.obs.value=t.obs;
+  t.itens.forEach(i=>{FT['p_'+i.produto].value=i.pallets||'';FT['c_'+i.produto].value=i.caixas||''});
+  $('#trBtn').textContent='Salvar alterações';$('#trCancel').hidden=false;totT();
+  if(location.hash!=='#estoque-3d')location.hash='#estoque-3d';setTimeout(()=>$('#triagem').scrollIntoView({behavior:'smooth',block:'start'}),60)}
+FT.addEventListener('input',totT);$('#trCancel').addEventListener('click',resetT);
+FT.addEventListener('submit',async e=>{e.preventDefault();const er=$('#errT'),btn=$('#trBtn');er.textContent='';
+  if(!FT.data.value){er.textContent='Informe a data da triagem.';FT.data.focus();return}
+  const it=lerT();if(!it.length){er.textContent='Informe a quantidade triada de pelo menos um tipo.';return}
+  const r=CLEAN.T(editT,{data:FT.data.value,hora:FT.hora.value,obs:FT.obs.value.trim(),itens:it}),sim=saldo({T:[r],skipT:editT});
+  if(sim.est.garrafas.p<0){er.textContent=`Não há garrafas não triadas suficientes: faltam ${fmt(-sim.est.garrafas.p)} pallets.`;return}
+  btn.disabled=true;try{await gravar('T',r);resetT()}catch(x){er.textContent='Não foi possível salvar. Tente de novo.'}btn.disabled=false});
+function renderT(){
+  const l=[...D.T].sort((a,b)=>(b.data+b.hora).localeCompare(a.data+a.hora)).slice(0,12);
+  $('#trList').innerHTML=l.length?l.map(t=>`<div class="mvi"><div class="mvh"><b>${br(t.data)}</b><span class="small">${esc(t.hora)}${t.obs?' · '+esc(t.obs):''}</span>${acoes('T',t.id)}</div>${itensT(t.itens)}</div>`).join('')
+    :'<p class="vazio">Nenhuma triagem lançada ainda.</p>';
+  if(!FT.contains(document.activeElement))totT();
+}
+resetT();
+
 /* ---------- dados do dia ---------- */
 const isoD=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
 const somaDia=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return isoD(x)};
@@ -1174,27 +1245,29 @@ function renderDia(){
   const d=diaSel,a=saldo({ate:somaDia(d,-1)}),b=saldo({ate:d}),cl=v=>Math.max(0,v);
   $('#dSel').value=d;$('#dData').textContent=longa(d);$('#dProx').disabled=d>=hoje();
   const ent=D.E.filter(r=>r.dataRec===d).sort(asc),sai=D.S.filter(s=>s.data===d).sort((x,y)=>(x.data+x.hora).localeCompare(y.data+y.hora)),ref=D.F.filter(f=>f.data===d).sort((x,y)=>x.hora.localeCompare(y.hora));
-  const row=k=>{const ini=cl(a.est[k].p),inn=sum(ent.flatMap(r=>r.itens).filter(i=>i.produto===k),i=>i.pallets),out=b.used[k].p-a.used[k].p,fim=cl(b.est[k].p);return {k,ini,inn,out,fim}};
-  const rows=KEYS.map(row),T0=sum(rows,r=>r.ini),TI=sum(rows,r=>r.inn),TO=sum(rows,r=>r.out),TF=sum(rows,r=>r.fim);
+  const row=k=>{const ini=cl(a.est[k].p),inn=b.tin[k].p-a.tin[k].p,out=b.used[k].p-a.used[k].p,fim=cl(b.est[k].p);return {k,ini,inn,out,fim}};
+  const trd=D.T.filter(t=>t.data===d).sort((x,y)=>x.hora.localeCompare(y.hora)),trIt=trd.flatMap(t=>t.itens),trRef=sum(trIt.filter(i=>i.produto==='refugo'),i=>i.pallets),trTot=sum(trIt,i=>i.pallets);
+  const rows=KEYS.map(row),T0=sum(rows,r=>r.ini),TI=sum(ent,r=>r.pallets),TF=sum(rows,r=>r.fim),TO=T0+TI-TF;
   const exp=sum(sai,s=>s.pallets),sep=sum(ref.filter(f=>f.tipo==='separacao'),f=>f.pallets),rexp=sum(ref.filter(f=>f.tipo==='saida'),f=>f.pallets);
   const cx=(o)=>sum(KEYS,k=>cl(o.est[k].c));
   $('#dEq').innerHTML=`
     <div class="eq st0"><i>${ARR.start}</i><span>Estoque no início do dia</span><b>${fmt(T0)}</b><small>pallets · ${fmt(cx(a))} cx</small></div><em class="op">+</em>
     <div class="eq in"><i>${ARR.in}</i><span>Entrou no dia</span><b>${fmt(TI)}</b><small>pallets em ${ent.length} carga(s)</small></div><em class="op">−</em>
-    <div class="eq out"><i>${ARR.out}</i><span>Saiu no dia</span><b>${fmt(TO)}</b><small>${fmt(exp)} expedidos · ${fmt(sep)} para refugo</small></div><em class="op">=</em>
+    <div class="eq out"><i>${ARR.out}</i><span>Saiu no dia</span><b>${fmt(TO)}</b><small>${fmt(exp)} expedidos · ${fmt(sep+trRef)} para refugo</small></div><em class="op">=</em>
     <div class="eq fim"><i>${ARR.box}</i><span>Estoque no fim do dia</span><b>${fmt(TF)}</b><small>pallets · ${fmt(cx(b))} cx</small></div>`;
   const mx=Math.max(1,...rows.map(r=>Math.max(r.ini,r.fim)));
   const ovd=b.ov.p-a.ov.p,sepd=b.sep.p-a.sep.p;
   $('#dTab').innerHTML=rows.map(r=>`<tr><td><span class="prod"><i class="dot" style="background:${P[r.k].v}"></i>${P[r.k].n}</span></td>
-    <td class="n">${fmt(r.ini)}</td><td class="n pos">${r.inn?'+'+fmt(r.inn):'—'}</td>
-    <td class="n neg">${r.out?'−'+fmt(r.out):'—'}${r.k==='garrafas'&&(ovd||sepd)?`<span class="cap">${ovd?fmt(ovd)+' usados na triagem':''}${ovd&&sepd?' · ':''}${sepd?fmt(sepd)+' para refugo':''}</span>`:''}</td>
+    <td class="n">${fmt(r.ini)}</td><td class="n pos">${r.inn?'+'+fmt(r.inn):'—'}${r.k!=='garrafas'&&sum(trIt.filter(i=>i.produto===r.k),i=>i.pallets)?`<span class="cap">${fmt(sum(trIt.filter(i=>i.produto===r.k),i=>i.pallets))} da triagem</span>`:''}</td>
+    <td class="n neg">${r.out?'−'+fmt(r.out):'—'}${r.k==='garrafas'&&(ovd||sepd||trTot)?`<span class="cap">${[trTot-trRef?fmt(trTot-trRef)+' triados':'',sepd+trRef?fmt(sepd+trRef)+' para refugo':'',ovd?fmt(ovd)+' usados em saídas':''].filter(Boolean).join(' · ')}</span>`:''}</td>
     <td class="n"><b>${fmt(r.fim)}</b></td><td class="mb"><div><i style="width:${r.fim/mx*100}%;background:${P[r.k].v}"></i></div></td></tr>`).join('')
-    +`<tr class="rf"><td><span class="prod"><i class="dot" style="background:var(--mut)"></i>Refugo separado</span></td><td class="n">${fmt(cl(a.ref.p))}</td><td class="n pos">${sep?'+'+fmt(sep):'—'}</td><td class="n neg">${rexp?'−'+fmt(rexp):'—'}</td><td class="n"><b>${fmt(cl(b.ref.p))}</b></td><td></td></tr>`;
-  const mvE=ent.map(r=>`<div class="mvi"><div class="mvh"><b>${esc(r.horaRec)}</b><span>${esc(r.transportadora||'—')}</span><span class="plate">${esc(r.placa)}</span></div><p class="small">NF ${esc(r.nf)} · DT ${esc(r.dt)}${r.origem?' · '+esc(r.origem):''}</p>${itensHTML(r.itens)}</div>`).join('');
+    +`<tr class="rf"><td><span class="prod"><i class="dot" style="background:var(--mut)"></i>Garrafa de refugo</span></td><td class="n">${fmt(cl(a.ref.p))}</td><td class="n pos">${sep+trRef?'+'+fmt(sep+trRef):'—'}</td><td class="n neg">${rexp?'−'+fmt(rexp):'—'}</td><td class="n"><b>${fmt(cl(b.ref.p))}</b></td><td></td></tr>`;
+  const mvE=ent.map(r=>`<div class="mvi"><div class="mvh"><b>${esc(r.horaRec)}</b><span>${esc(r.transportadora||'—')}</span><span class="plate">${esc(r.placa)}</span></div><p class="small">NF ${esc(r.nf)} · DT ${esc(r.dt)}${r.origem?' · '+esc(r.origem):''}</p>${itensHTML(r.itens)}</div>`).join('')
+    +trd.map(t=>`<div class="mvi tri"><div class="mvh"><b>${esc(t.hora)}</b><span>Triagem do dia</span><span class="pill ok">Triagem</span></div>${t.obs?`<p class="small">${esc(t.obs)}</p>`:''}${itensT(t.itens)}</div>`).join('');
   const mvS=sai.map(s=>`<div class="mvi"><div class="mvh"><b>${esc(s.hora)}</b><span>${esc(s.empresa)}</span><span class="plate">${esc(s.placa)}</span></div><p class="small">NF Ciclon ${esc(s.nf)}</p>${itensHTML(s.itens,true)}</div>`).join('')
     +ref.map(f=>`<div class="mvi"><div class="mvh"><b>${esc(f.hora)}</b><span>${f.tipo==='saida'?'Saída de refugo · '+esc(f.empresa):'Separado para refugo'}</span>${f.placa?`<span class="plate">${esc(f.placa)}</span>`:''}</div><div class="items"><div class="item"><i class="dot" style="background:var(--mut)"></i><span>Refugo</span><span class="q">${fmt(f.pallets)} plt</span><span class="q">${fmt(f.caixas)} cx</span></div></div></div>`).join('');
   $('#dEnt').innerHTML=mvE||'<p class="vazio">Nenhuma entrada neste dia.</p>';$('#dSai').innerHTML=mvS||'<p class="vazio">Nenhuma saída neste dia.</p>';
-  $('#dEntN').textContent=`${ent.length} carga(s) · ${fmt(TI)} plt`;$('#dSaiN').textContent=`${sai.length} expedição(ões) · ${fmt(exp)} plt`;
+  $('#dEntN').textContent=`${ent.length} carga(s) · ${fmt(TI)} plt`+(trd.length?` · triagem ${fmt(trTot)} plt`:'');$('#dSaiN').textContent=`${sai.length} expedição(ões) · ${fmt(exp)} plt`;
   $('#dLeg').innerHTML=KEYS.map(k=>`<span><i class="dot" style="background:${P[k].v}"></i>${CURTO[k]} <b>${fmt(cl(b.est[k].p))}</b></span>`).join('')+`<span><i class="dot" style="background:#8b7a6b"></i>Refugo <b>${fmt(cl(b.ref.p))}</b></span>`;
   const n=new Date();$('#dFoot').textContent=`Gerado em ${pad(n.getDate())}/${pad(n.getMonth()+1)}/${n.getFullYear()} às ${pad(n.getHours())}:${pad(n.getMinutes())}${ME?' por '+ME.nome:''}`;
   initDia();buildDia(b);
