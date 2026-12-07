@@ -170,6 +170,9 @@ nav{overflow-x:auto;max-width:100%;scrollbar-width:none}nav a{white-space:nowrap
 .sec h2{margin:0;font-size:clamp(22px,2.6vw,28px);letter-spacing:-.03em}
 .kpi>span+span{display:block;margin-top:6px}
 [hidden]{display:none!important}
+.it.rf{grid-template-columns:minmax(0,2.4fr) minmax(0,.8fr) minmax(0,1.1fr) 44px}.rsaldo{align-self:center;white-space:nowrap;padding-top:20px;color:var(--ok);font-weight:500}.rsaldo.bad{color:var(--redk)}
+.okc{color:var(--ok);font-weight:700}.refl{display:grid;gap:3px;font-size:14px}.refl b{font-weight:600}
+@media(max-width:600px){.it.rf{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.it.rf label:first-child{grid-column:1/-1}.it.rf .rsaldo{grid-column:2;grid-row:2}}
 .pst{margin-bottom:20px;padding:22px 24px}.presumo{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut)}.presumo b{color:var(--ink)}
 .presumo .pos,.dt .pos{color:var(--ok);font-weight:600}.presumo .neg{color:var(--blue);font-weight:600}.presumo .prd,.dt .prd{color:var(--wait);font-weight:600}
 .dt tfoot td{border-top:2px solid var(--line);border-bottom:0;padding-block:12px;background:light-dark(#fafafc,#232325)}
@@ -285,14 +288,14 @@ nav{overflow-x:auto;max-width:100%;scrollbar-width:none}nav a{white-space:nowrap
     <input class="search" id="qE" type="search" placeholder="Buscar transportadora, NF, DT, placa ou origem" aria-label="Buscar entradas">
     <div class="chips" role="group" aria-label="Situação" id="chE">
       <button type="button" data-s="" aria-pressed="true">Todas</button>
-      <button type="button" data-s="p" aria-pressed="false">No pátio</button>
-      <button type="button" data-s="x" aria-pressed="false">Baixadas</button>
+      <button type="button" data-s="p" aria-pressed="false">Com saldo</button>
+      <button type="button" data-s="x" aria-pressed="false">Utilizadas</button>
     </div>
     <select class="f" id="fpE" aria-label="Produto"></select>
     <button class="btn pri" id="novoE" type="button">+ Nova entrada</button>
   </div>
   <div class="tbl"><table class="stack" id="tabE">
-    <thead><tr><th>Recebimento</th><th>Transportadora</th><th>NF / DT / Placa</th><th>Produtos</th><th>Situação</th><th class="n"><span class="sr">Ações</span></th></tr></thead>
+    <thead><tr><th>Recebimento</th><th>Transportadora</th><th>NF / DT / Placa</th><th>Produtos</th><th>Saldo da nota</th><th class="n"><span class="sr">Ações</span></th></tr></thead>
     <tbody id="tbE"></tbody>
   </table><div class="empty" id="emptyE" hidden></div></div>
   <p class="note" id="note"></p>
@@ -305,13 +308,13 @@ nav{overflow-x:auto;max-width:100%;scrollbar-width:none}nav a{white-space:nowrap
   </section>
   <section class="kpis" id="kpisS"></section>
   <div class="tools">
-    <input class="search" id="qS" type="search" placeholder="Buscar empresa, NF Ciclon ou placa" aria-label="Buscar saídas">
+    <input class="search" id="qS" type="search" placeholder="Buscar empresa, NF Ciclon, NF de entrada ou placa" aria-label="Buscar saídas">
     <select class="f" id="fcS" aria-label="Condição"><option value="">Todas as condições</option><option value="arrumado">Arrumado</option><option value="conserto">Para conserto</option></select>
     <select class="f" id="fpS" aria-label="Produto"></select>
     <button class="btn pri" id="novoS" type="button">+ Nova saída</button>
   </div>
   <div class="tbl"><table class="stack" id="tabS">
-    <thead><tr><th>Saída</th><th>Empresa</th><th>NF Ciclon</th><th>Placa</th><th>Produtos</th><th class="n"><span class="sr">Ações</span></th></tr></thead>
+    <thead><tr><th>Saída</th><th>Empresa</th><th>NF Ciclon</th><th>Placa</th><th>Notas de entrada</th><th>Produtos</th><th class="n"><span class="sr">Ações</span></th></tr></thead>
     <tbody id="tbS"></tbody>
   </table><div class="empty" id="emptyS" hidden></div></div>
 </main>
@@ -478,6 +481,11 @@ nav{overflow-x:auto;max-width:100%;scrollbar-width:none}nav a{white-space:nowrap
         <div class="tot"><button class="btn sm" type="button" data-add="S">+ Adicionar produto</button><span id="totS"></span></div>
         <p class="disp" id="disp"></p>
       </fieldset>
+      <fieldset><legend>Notas de entrada (referência) *</legend>
+        <p class="small" style="margin:0 0 10px">De qual nota de entrada saem os pallets. A saída pode usar mais de uma nota; o que não for usado fica de saldo na nota para a próxima saída.</p>
+        <div class="its" id="refsS"></div>
+        <div class="tot"><button class="btn sm" type="button" id="addRef">+ Adicionar nota de entrada</button><span id="totRef"></span></div>
+      </fieldset>
       <div class="err" id="errS"></div>
       <div class="foot"><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn pri" type="submit">Salvar saída</button></div>
     </form>
@@ -603,7 +611,7 @@ const itens=(arr,saida)=>(Array.isArray(arr)?arr:[]).map(i=>{i=i||{};const o={pr
 const CLEAN={
   E:(id,d)=>{const it=itens(Array.isArray(d.itens)?d.itens:[{produto:d.produto,pallets:d.pallets,caixas:d.caixas}]);
     return {id,dataRec:String(d.dataRec||''),horaRec:String(d.horaRec||''),transportadora:String(d.transportadora??d.empresa??''),dt:String(d.dt||''),placa:String(d.placa||''),nf:String(d.nf||''),origem:String(d.origem||''),itens:it,pallets:sum(it,i=>i.pallets),caixas:sum(it,i=>i.caixas)}},
-  S:(id,d)=>{const it=itens(d.itens,true);return {id,data:String(d.data||''),hora:String(d.hora||''),placa:String(d.placa||''),nf:String(d.nf||''),empresa:String(d.empresa||''),itens:it,pallets:sum(it,i=>i.pallets),caixas:sum(it,i=>i.caixas)}},
+  S:(id,d)=>{const it=itens(d.itens,true);const refs=(Array.isArray(d.refs)?d.refs:[]).map(r=>({entrada:String(r&&r.entrada||''),nf:String(r&&r.nf||''),pallets:int0(r&&r.pallets)})).filter(r=>r.entrada&&r.pallets);return {id,refs,data:String(d.data||''),hora:String(d.hora||''),placa:String(d.placa||''),nf:String(d.nf||''),empresa:String(d.empresa||''),itens:it,pallets:sum(it,i=>i.pallets),caixas:sum(it,i=>i.caixas)}},
   F:(id,d)=>({id,tipo:d.tipo==='saida'?'saida':'separacao',data:String(d.data||''),hora:String(d.hora||''),pallets:int0(d.pallets),caixas:int0(d.caixas),placa:String(d.placa||''),nf:String(d.nf||''),empresa:String(d.empresa||''),obs:String(d.obs||'')}),
   U:(id,d)=>({id,usuario:String(d.usuario||''),nome:String(d.nome||''),admin:!!d.admin,ativo:d.ativo!==false,trocar:!!d.trocar}),
   W:(id,d)=>({id,nome:String(d.nome||''),funcao:['separador','empilhador','lider'].includes(d.funcao)?d.funcao:'separador',entrada:String(d.entrada||''),saida:String(d.saida||''),escala:String(d.escala||''),ativo:d.ativo!==false}),
@@ -647,7 +655,7 @@ const pateo=()=>fontes().filter(r=>resto(r)>0).sort(asc).map(r=>({...r,itens:REM
 /* ---------- textos do registro ---------- */
 const itxt=list=>list.map(i=>`${nome(i.produto)} ${i.pallets} plt/${i.caixas} cx`+(i.condicao?` (${COND[i.condicao]})`:'')).join(', ');
 const RES={E:r=>`NF ${r.nf} · DT ${r.dt} · placa ${r.placa||'—'} · ${r.transportadora||'—'} · ${itxt(r.itens)}`,
-  S:s=>`NF Ciclon ${s.nf} · ${s.empresa} · placa ${s.placa} · ${itxt(s.itens)}`,
+  S:s=>`NF Ciclon ${s.nf} · ${s.empresa} · placa ${s.placa} · ${itxt(s.itens)}`+(s.refs&&s.refs.length?` · notas de entrada: ${s.refs.map(r=>'NF '+r.nf+' '+r.pallets+' plt').join(', ')}`:''),
   W:w=>`${w.nome} · ${({separador:'Separador (ajudante)',empilhador:'Empilhador',lider:'Líder'})[w.funcao]} · ${w.entrada}–${w.saida} · escala ${w.escala}${w.ativo?'':' · inativo'}`,
   T:t=>`Produção de ${br(t.data)}: `+t.itens.map(i=>`${({coca:'Coca',zero:'Coca Zero',fanta:'Fanta',refugo:'Garrafa de refugo'})[i.produto]} ${i.pallets} plt/${i.caixas} cx`).join(', ')+(t.obs?' · '+t.obs:''),
   F:f=>f.tipo==='saida'?`Saída de refugo ${f.pallets} plt/${f.caixas} cx · ${f.empresa} · NF ${f.nf} · placa ${f.placa}`:`Separação de refugo ${f.pallets} plt/${f.caixas} cx${f.obs?' · '+f.obs:''}`};
@@ -778,27 +786,28 @@ function renderE(){
   const e=estoque(),tp=sum(KEYS,k=>e[k].p),tc=sum(KEYS,k=>e[k].c),mes=hoje().slice(0,7),m=D.E.filter(r=>r.dataRec.startsWith(mes));
   $('#kpisE').innerHTML=kpi('Pallets em estoque',fmt(tp),barras(k=>e[k].p,tp))+kpi('Caixas em estoque',fmt(tc))+kpi('Entradas no mês',fmt(m.length))+kpi('Pallets recebidos no mês',fmt(sum(m,r=>r.pallets)));
   const q=$('#qE').value.trim().toLowerCase(),fp=$('#fpE').value;
-  const list=D.E.filter(r=>{const rs=resto(r);return (!fsE||(fsE==='p'?rs>0:rs===0))&&(!fp||r.itens.some(i=>i.produto===fp))&&(!q||[r.transportadora,r.nf,r.dt,r.origem,r.placa].join(' ').toLowerCase().includes(q))}).sort((a,b)=>asc(b,a));
+  const list=D.E.filter(r=>{const rs=saldoNota(r.id);return (!fsE||(fsE==='p'?rs>0:rs<=0))&&(!fp||r.itens.some(i=>i.produto===fp))&&(!q||[r.transportadora,r.nf,r.dt,r.origem,r.placa].join(' ').toLowerCase().includes(q))}).sort((a,b)=>asc(b,a));
   $('#tbE').innerHTML=list.map(r=>{const rs=resto(r);return `<tr>
     <td class="nw"><b>${br(r.dataRec)}</b><br><span class="small">${esc(r.horaRec)}</span></td>
     <td><b>${esc(r.transportadora)}</b><br><span class="small">${esc(r.origem)}</span></td>
     <td class="nw">NF ${esc(r.nf)}<br><span class="small">DT ${esc(r.dt)}</span>${r.placa?`<br><span class="plate" style="margin-top:4px">${esc(r.placa)}</span>`:''}</td>
     <td>${itensHTML(r.itens)}</td>
-    <td>${rs>0?`<span class="pill wait">No pátio · ${fmt(rs)} plt</span><br><span class="small">há ${dias(r)} dia(s)</span>`:'<span class="pill ok">Baixada</span>'}</td>
+    <td>${(()=>{const sn=saldoNota(r.id),us=r.pallets-sn;return sn>0?`<span class="pill wait">Saldo ${fmt(sn)} de ${fmt(r.pallets)} plt</span><br><span class="small">${us?fmt(us)+' plt usados em saídas · ':''}há ${dias(r)} dia(s)</span>`:'<span class="pill ok">Nota utilizada</span>'})()}</td>
     <td>${acoes('E',r.id)}</td></tr>`}).join('');
   const em=$('#emptyE');em.hidden=list.length>0;em.textContent=D.E.length?'Nenhuma entrada com esses filtros.':'Nenhuma entrada ainda. Clique em “+ Nova entrada” para registrar o primeiro recebimento.';
   $('#tabE').style.display=list.length?'':'none';
 }
+const refsHTML=s=>(s.refs&&s.refs.length)?`<div class="refl">${s.refs.map(r=>`<span>NF ${esc(r.nf)} <b>${fmt(r.pallets)} plt</b></span>`).join('')}</div>`:'<span class="small">—</span>';
 function renderS(){
   const mes=hoje().slice(0,7),m=D.S.filter(s=>s.data.startsWith(mes)),its=m.flatMap(s=>s.itens),pm=sum(its,i=>i.pallets);
   $('#kpisS').innerHTML=kpi('Saídas no mês',fmt(m.length))+kpi('Pallets expedidos no mês',fmt(pm),barras(k=>sum(its.filter(i=>i.produto===k),i=>i.pallets),pm))
     +kpi('Arrumados no mês',fmt(sum(its.filter(i=>i.condicao==='arrumado'),i=>i.pallets))+un('plt'))+kpi('Para conserto no mês',fmt(sum(its.filter(i=>i.condicao==='conserto'),i=>i.pallets))+un('plt'));
   const q=$('#qS').value.trim().toLowerCase(),fp=$('#fpS').value,fc=$('#fcS').value;
-  const list=D.S.filter(s=>(!fp||s.itens.some(i=>i.produto===fp))&&(!fc||s.itens.some(i=>i.condicao===fc))&&(!q||[s.empresa,s.nf,s.placa].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.data+b.hora).localeCompare(a.data+a.hora));
+  const list=D.S.filter(s=>(!fp||s.itens.some(i=>i.produto===fp))&&(!fc||s.itens.some(i=>i.condicao===fc))&&(!q||[s.empresa,s.nf,s.placa,...(s.refs||[]).map(r=>r.nf)].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.data+b.hora).localeCompare(a.data+a.hora));
   $('#tbS').innerHTML=list.map(s=>`<tr>
     <td class="nw"><b>${br(s.data)}</b><br><span class="small">${esc(s.hora)}</span></td>
     <td><b>${esc(s.empresa)}</b></td><td class="nw">${esc(s.nf)}</td><td class="nw"><span class="plate">${esc(s.placa)}</span></td>
-    <td>${itensHTML(s.itens,true)}</td><td>${acoes('S',s.id)}</td></tr>`).join('');
+    <td class="nw">${refsHTML(s)}</td><td>${itensHTML(s.itens,true)}</td><td>${acoes('S',s.id)}</td></tr>`).join('');
   const em=$('#emptyS');em.hidden=list.length>0;em.textContent=D.S.length?'Nenhuma saída com esses filtros.':'Nenhuma saída ainda. Clique em “+ Nova saída” para registrar uma expedição.';
   $('#tabS').style.display=list.length?'':'none';
 }
@@ -845,7 +854,7 @@ function addItem(t,i={}){const d=document.createElement('div');d.className='it'+
   d.querySelector('[name=ipal]').value=i.pallets??'';d.querySelector('[name=icx]').value=i.caixas??'';$('#its'+t).append(d);tot(t);return d}
 function lerItens(t){return [...document.querySelectorAll('#its'+t+' .it')].map(d=>({produto:d.querySelector('[name=iprod]').value,condicao:t==='S'?d.querySelector('[name=icond]').value:undefined,pallets:d.querySelector('[name=ipal]').value,caixas:d.querySelector('[name=icx]').value}))}
 function tot(t){const it=lerItens(t),n=it.length;document.querySelectorAll('#its'+t+' .rm').forEach(b=>b.style.visibility=n>1?'visible':'hidden');
-  $('#tot'+t).innerHTML=`Total: <b>${fmt(sum(it,i=>+i.pallets||0))}</b> pallets · <b>${fmt(sum(it,i=>+i.caixas||0))}</b> caixas`;if(t==='S')dispo()}
+  $('#tot'+t).innerHTML=`Total: <b>${fmt(sum(it,i=>+i.pallets||0))}</b> pallets · <b>${fmt(sum(it,i=>+i.caixas||0))}</b> caixas`;if(t==='S'){dispo();if(typeof totRef==='function')totRef()}}
 function dispo(){const e=saldo({skipS:editS}).est;$('#disp').textContent='Disponível no pátio: '+KEYS.map(k=>`${CURTO[k]} ${fmt(Math.max(0,e[k].p))}`).join(' · ')+' plt. Coca, Zero e Fanta usam as não triadas quando o próprio estoque acaba.'}
 const validaItens=(it,er)=>{if(!it.length||it.some(i=>!(+i.pallets>=1)||i.caixas===''||+i.caixas<0)){er.textContent='Informe pallets (mínimo 1) e caixas de cada produto.';return false}return true};
 
@@ -869,18 +878,52 @@ FE.addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEnt
 
 /* ---------- saída ---------- */
 const FS=$('#frmS');
+/* saldo de cada nota de entrada = pallets da nota − pallets usados por saídas que citam a nota */
+const usoNota=(id,skipS)=>sum(D.S.filter(s=>s.id!==skipS),s=>sum((s.refs||[]).filter(r=>r.entrada===id),r=>r.pallets));
+const saldoNota=(id,skipS)=>{const e=D.E.find(x=>x.id===id);return e?e.pallets-usoNota(id,skipS):0};
+const rotNota=e=>`NF ${e.nf} · ${e.transportadora||'—'} · ${br(e.dataRec)}`;
+function addRef(r={}){const d=document.createElement('div');d.className='it rf';
+  const opts=D.E.filter(e=>saldoNota(e.id,editS)>0||e.id===r.entrada).sort(asc)
+    .map(e=>`<option value="${esc(e.id)}">NF ${esc(e.nf)} — saldo ${fmt(saldoNota(e.id,editS))} de ${fmt(e.pallets)} plt · ${esc(e.transportadora||'—')} · ${br(e.dataRec).slice(0,5)}</option>`).join('');
+  d.innerHTML=`<label>Nota de entrada<select name="rnota"><option value="">${opts?'Escolha a nota…':'Nenhuma nota com saldo'}</option>${opts}</select></label><label>Pallets usados<input type="number" name="rpal" min="1" step="1" inputmode="numeric"></label><span class="rsaldo small"></span><button class="btn ghost ic rm2" type="button" aria-label="Remover nota">✕</button>`;
+  d.querySelector('[name=rnota]').value=r.entrada||'';d.querySelector('[name=rpal]').value=r.pallets||'';$('#refsS').append(d);totRef();return d}
+function lerRefs(){return [...document.querySelectorAll('#refsS .it')].map(d=>({entrada:d.querySelector('[name=rnota]').value,pallets:d.querySelector('[name=rpal]').value}))}
+function totRef(){
+  const refs=lerRefs(),P=sum(lerItens('S'),i=>+i.pallets||0),Rt=sum(refs,r=>+r.pallets||0);
+  document.querySelectorAll('#refsS .it').forEach(d=>{const id=d.querySelector('[name=rnota]').value,sp=d.querySelector('.rsaldo');
+    if(!id){sp.textContent='';return}const usado=sum(refs.filter(r=>r.entrada===id),r=>+r.pallets||0),fica=saldoNota(id,editS)-usado;
+    sp.className='rsaldo small'+(fica<0?' bad':'');sp.textContent=fica<0?`Passou do saldo em ${fmt(-fica)} plt`:`Fica de saldo: ${fmt(fica)} plt`});
+  document.querySelectorAll('#refsS .rm2').forEach(b=>b.style.visibility=refs.length>1?'visible':'hidden');
+  $('#totRef').innerHTML=`Notas: <b>${fmt(Rt)}</b> de <b>${fmt(P)}</b> pallets da saída`+(P&&Rt===P?' <span class="okc">✓</span>':'');
+}
+function addRefAuto(){const usados=lerRefs().map(r=>r.entrada),P=sum(lerItens('S'),i=>+i.pallets||0),Rt=sum(lerRefs(),r=>+r.pallets||0);
+  const e=D.E.filter(x=>saldoNota(x.id,editS)>0&&!usados.includes(x.id)).sort(asc)[0];
+  const d=addRef(e?{entrada:e.id,pallets:P>Rt?Math.min(saldoNota(e.id,editS),P-Rt):''}:{});return d}
+$('#addRef').addEventListener('click',()=>{addRefAuto().querySelector('[name=rpal]').focus()});
+$('#refsS').addEventListener('click',e=>{const b=e.target.closest('.rm2');if(b){b.parentElement.remove();totRef()}});
 function abrirS(id,pre){editS=id||null;FS.reset();$('#errS').textContent='';$('#itsS').innerHTML='';const s=id&&D.S.find(x=>x.id===id);
   $('#tS').textContent=s?'Editar saída':'Nova saída';
-  if(s){for(const k of ['data','hora','placa','nf','empresa'])FS[k].value=s[k];(s.itens.length?s.itens:[{}]).forEach(i=>addItem('S',i))}
-  else{FS.data.value=hoje();FS.hora.value=agoraH();(pre&&pre.length?pre:[{produto:'coca'}]).forEach(i=>addItem('S',i))}
+  $('#refsS').innerHTML='';
+  if(s){for(const k of ['data','hora','placa','nf','empresa'])FS[k].value=s[k];(s.itens.length?s.itens:[{}]).forEach(i=>addItem('S',i));(s.refs&&s.refs.length?s.refs:[{}]).forEach(r=>addRef(r))}
+  else{FS.data.value=hoje();FS.hora.value=agoraH();(pre&&pre.length?pre:[{produto:'coca'}]).forEach(i=>addItem('S',i));addRefAuto()}
   dispo();$('#ovS').classList.add('show');setTimeout(()=>FS.placa.focus(),40)}
 ['#novoS','#novoS2'].forEach(x=>$(x).addEventListener('click',()=>abrirS()));
-FS.addEventListener('input',e=>{placaIn(e);tot('S')});
+FS.addEventListener('input',e=>{placaIn(e);tot('S');totRef();$('#errS').textContent=''});
+FS.addEventListener('change',e=>{if(e.target.name==='rnota')totRef()});
 FS.addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(FS)),er=$('#errS');d.placa=(d.placa||'').trim().toUpperCase();
   const falta=['data','hora','placa','nf','empresa'].filter(k=>!String(d[k]||'').trim());
   if(falta.length){er.textContent='Preencha data, horário, placa, NF Ciclon e empresa.';FS[falta[0]].focus();return}
   d.itens=lerItens('S');if(!validaItens(d.itens,er))return;
   const ks=d.itens.map(i=>i.produto+i.condicao);if(new Set(ks).size<ks.length){er.textContent='Há produto repetido com a mesma condição. Junte numa linha só.';return}
+  const refs=lerRefs(),P=sum(d.itens,i=>+i.pallets),Rt=sum(refs,r=>+r.pallets||0);
+  if(!refs.length){er.textContent='Informe pelo menos uma nota de entrada de referência.';return}
+  if(refs.some(r=>!r.entrada)){er.textContent='Escolha a nota de entrada em todas as linhas.';return}
+  if(refs.some(r=>!(+r.pallets>=1))){er.textContent='Informe quantos pallets foram usados de cada nota de entrada.';return}
+  if(new Set(refs.map(r=>r.entrada)).size<refs.length){er.textContent='A mesma nota de entrada aparece duas vezes. Junte numa linha só.';return}
+  const passou=refs.find(r=>+r.pallets>saldoNota(r.entrada,editS));
+  if(passou){const e=D.E.find(x=>x.id===passou.entrada);er.textContent=`A NF ${e?e.nf:''} tem só ${fmt(saldoNota(passou.entrada,editS))} pallets de saldo.`;return}
+  if(Rt!==P){er.textContent=`As notas de entrada somam ${fmt(Rt)} pallets, mas a saída tem ${fmt(P)} pallets. Os dois totais precisam ser iguais.`;return}
+  d.refs=refs.map(r=>({entrada:r.entrada,nf:(D.E.find(e=>e.id===r.entrada)||{}).nf||'',pallets:int0(r.pallets)}));
   const r=CLEAN.S(editS,d),sim=saldo({S:[r],skipS:editS}).est,neg=KEYS.filter(k=>sim[k].p<0);
   if(neg.length){er.textContent='Estoque insuficiente: faltam '+neg.map(k=>`${fmt(-sim[k].p)} plt de ${nome(k)}`).join(' e ')+'.';return}
   const btn=FS.querySelector('[type=submit]');btn.disabled=true;
@@ -1287,7 +1330,7 @@ function renderDia(){
   $('#dTab').innerHTML=tabMov(m);
   const mvE=ent.map(r=>`<div class="mvi"><div class="mvh"><b>${esc(r.horaRec)}</b><span>${esc(r.transportadora||'—')}</span><span class="plate">${esc(r.placa)}</span></div><p class="small">NF ${esc(r.nf)} · DT ${esc(r.dt)}${r.origem?' · '+esc(r.origem):''}</p>${itensHTML(r.itens)}</div>`).join('')
     +trd.map(t=>`<div class="mvi tri"><div class="mvh"><b>${esc(t.hora)}</b><span>Produção do dia</span><span class="pill ok">Produção</span></div>${t.obs?`<p class="small">${esc(t.obs)}</p>`:''}${itensT(t.itens)}</div>`).join('');
-  const mvS=sai.map(s=>`<div class="mvi"><div class="mvh"><b>${esc(s.hora)}</b><span>${esc(s.empresa)}</span><span class="plate">${esc(s.placa)}</span></div><p class="small">NF Ciclon ${esc(s.nf)}</p>${itensHTML(s.itens,true)}</div>`).join('')
+  const mvS=sai.map(s=>`<div class="mvi"><div class="mvh"><b>${esc(s.hora)}</b><span>${esc(s.empresa)}</span><span class="plate">${esc(s.placa)}</span></div><p class="small">NF Ciclon ${esc(s.nf)}${s.refs&&s.refs.length?' · Notas de entrada: '+s.refs.map(r=>'NF '+esc(r.nf)+' ('+fmt(r.pallets)+' plt)').join(', '):''}</p>${itensHTML(s.itens,true)}</div>`).join('')
     +fd.map(f=>`<div class="mvi"><div class="mvh"><b>${esc(f.hora)}</b><span>${f.tipo==='saida'?'Saída de refugo · '+esc(f.empresa):'Separado para refugo'}</span>${f.placa?`<span class="plate">${esc(f.placa)}</span>`:''}</div><div class="items"><div class="item"><i class="dot" style="background:#8b7a6b"></i><span>Garrafa de refugo</span><span class="q">${fmt(f.pallets)} plt</span><span class="q">${fmt(f.caixas)} cx</span></div></div></div>`).join('');
   $('#dEnt').innerHTML=mvE||'<p class="vazio">Nenhuma entrada neste dia.</p>';$('#dSai').innerHTML=mvS||'<p class="vazio">Nenhuma saída neste dia.</p>';
   $('#dEntN').textContent=`${ent.length} carga(s) · ${fmt(m.T.inn)} plt`+(trd.length?` · produção ${fmt(m.prodTot)} plt`:'');$('#dSaiN').textContent=`${sai.length} expedição(ões) · ${fmt(exp)} plt`;
