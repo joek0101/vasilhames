@@ -170,6 +170,13 @@ nav{overflow-x:auto;max-width:100%;scrollbar-width:none}nav a{white-space:nowrap
 .sec h2{margin:0;font-size:clamp(22px,2.6vw,28px);letter-spacing:-.03em}
 .kpi>span+span{display:block;margin-top:6px}
 [hidden]{display:none!important}
+@media(max-width:1440px) and (min-width:601px){nav a{padding:0 11px;font-size:13px}.who .tag{display:none}}
+.perm td.c,.perm th.c{text-align:center;width:13%}.perm td.c1{text-align:left}.perm td{vertical-align:middle}
+.sw{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer}.sw input{position:absolute;opacity:0;width:44px;height:26px;margin:0;cursor:pointer}
+.sw span{width:44px;height:26px;border-radius:99px;background:light-dark(#d1d1d6,#3a3a3c);position:relative;transition:background .2s;flex:none}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked+span{background:var(--ok)}.sw input:checked+span::after{transform:translateX(18px)}.sw input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
+select.fsm{height:32px;font-size:13px;padding:0 8px;box-shadow:none;background:var(--fill)}
 .dnav.per label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);font-weight:500;padding:0 4px}.dnav.per input{width:140px}
 #ovConf{z-index:40}.xpre{display:flex;flex-wrap:wrap;gap:6px}
 .cfd{display:grid;gap:8px;margin-bottom:6px}.cfd div{border-radius:12px;padding:10px 12px;background:var(--fill)}.cfd div:last-child{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
@@ -443,13 +450,23 @@ nav{overflow-x:auto;max-width:100%;scrollbar-width:none}nav a{white-space:nowrap
 
 <main id="vC" hidden>
   <h1>Configurações</h1>
-  <p class="sub">Somente administradores. Usuários, senhas e o registro de tudo o que foi feito no sistema.</p>
+  <p class="sub" id="cfgSub">Usuários, liberação de perfis e o registro de tudo o que foi feito no sistema.</p>
+  <div id="secU">
   <div class="sec"><h2>Usuários</h2><button class="btn pri" type="button" id="novoU">+ Novo usuário</button></div>
   <div class="tbl"><table class="stack" id="tabU">
     <thead><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Situação</th><th class="n"><span class="sr">Ações</span></th></tr></thead>
     <tbody id="tbU"></tbody>
   </table></div>
   <p class="err" id="uMsg"></p>
+  </div>
+  <div id="secA">
+  <div class="sec" style="margin-top:40px"><h2>Liberação de perfis</h2>
+    <div class="chips" role="group" aria-label="Perfil" id="aPapel"><button type="button" data-p="gerente" aria-pressed="true">Gerente</button><button type="button" data-p="operador" aria-pressed="false">Operador</button></div></div>
+  <p class="small" style="margin:-4px 0 12px">Marque o que cada perfil pode fazer. O <b>Administrador</b> sempre pode tudo. Para dar "Lançar", "Editar" ou "Excluir", o perfil também precisa de "Ver".</p>
+  <div class="tbl"><table class="dt perm"><thead><tr><th>Área</th><th class="c">Ver</th><th class="c">Lançar</th><th class="c">Editar</th><th class="c">Excluir</th></tr></thead><tbody id="tbA"></tbody></table></div>
+  <div class="foot" style="margin-top:12px"><span class="small" id="aMsg"></span><span style="display:flex;gap:8px"><button class="btn ghost" type="button" id="aDesfazer">Desfazer</button><button class="btn pri" type="button" id="aSalvar" disabled>Salvar liberação</button></span></div>
+  </div>
+  <div id="secL">
   <div class="sec" style="margin-top:40px"><h2>Registro de atividades</h2><span class="small" id="lCount"></span></div>
   <div class="tools">
     <input class="search" id="qL" type="search" placeholder="Buscar no registro (NF, placa, empresa…)" aria-label="Buscar no registro">
@@ -460,7 +477,8 @@ nav{overflow-x:auto;max-width:100%;scrollbar-width:none}nav a{white-space:nowrap
   <div class="tbl"><table class="stack" id="tabL">
     <thead><tr><th>Quando</th><th>Usuário</th><th>Ação</th><th>Registro</th><th>Detalhes</th></tr></thead>
     <tbody id="tbL"></tbody>
-  </table><div class="empty" id="emptyL" hidden>Nenhuma atividade encontrada.</div></div>
+  </table><div class="empty" id="emptyL" hidden>Nenhuma atividade encontrada.</div>
+  </div></div>
 </main>
 
 <div class="ov" id="ovE" role="dialog" aria-modal="true" aria-labelledby="tE">
@@ -548,7 +566,7 @@ nav{overflow-x:auto;max-width:100%;scrollbar-width:none}nav a{white-space:nowrap
       <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:14px">
         <label style="grid-column:1/-1">Nome<input name="nome" autocomplete="off"></label>
         <label>Usuário<input name="usuario" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-        <label>Perfil<select name="perfil"><option value="op">Operador</option><option value="adm">Administrador</option></select></label>
+        <label>Perfil<select name="perfil"><option value="operador">Operador</option><option value="gerente">Gerente</option><option value="admin">Administrador</option></select></label>
         <label style="grid-column:1/-1">Senha inicial (6 caracteres)<input name="senha" type="text" maxlength="6" class="pw" autocomplete="off" spellcheck="false"></label>
       </div>
       <p class="disp">No primeiro acesso o usuário precisa trocar essa senha por uma dele.</p>
@@ -661,8 +679,9 @@ const CLEAN={
     return {id,dataRec:String(d.dataRec||''),horaRec:String(d.horaRec||''),transportadora:String(d.transportadora??d.empresa??''),dt:String(d.dt||''),placa:String(d.placa||''),nf:String(d.nf||''),origem:String(d.origem||''),itens:it,pallets:sum(it,i=>i.pallets),caixas:sum(it,i=>i.caixas)}},
   S:(id,d)=>{const it=itens(d.itens,true);const refs=(Array.isArray(d.refs)?d.refs:[]).map(r=>({entrada:String(r&&r.entrada||''),nf:String(r&&r.nf||''),pallets:int0(r&&r.pallets)})).filter(r=>r.entrada&&r.pallets);return {id,refs,data:String(d.data||''),hora:String(d.hora||''),placa:String(d.placa||''),nf:String(d.nf||''),empresa:String(d.empresa||''),itens:it,pallets:sum(it,i=>i.pallets),caixas:sum(it,i=>i.caixas)}},
   C:(id,d)=>CLEAN.S(id,d),
+  A:(id,d)=>({id,perms:d.perms&&typeof d.perms==='object'?d.perms:{}}),
   F:(id,d)=>({id,tipo:d.tipo==='saida'?'saida':'separacao',data:String(d.data||''),hora:String(d.hora||''),pallets:int0(d.pallets),caixas:int0(d.caixas),placa:String(d.placa||''),nf:String(d.nf||''),empresa:String(d.empresa||''),obs:String(d.obs||'')}),
-  U:(id,d)=>({id,usuario:String(d.usuario||''),nome:String(d.nome||''),admin:!!d.admin,ativo:d.ativo!==false,trocar:!!d.trocar}),
+  U:(id,d)=>({id,usuario:String(d.usuario||''),nome:String(d.nome||''),papel:['admin','gerente','operador'].includes(d.papel)?d.papel:(d.admin?'admin':'operador'),admin:!!d.admin,ativo:d.ativo!==false,trocar:!!d.trocar}),
   W:(id,d)=>({id,nome:String(d.nome||''),funcao:['separador','empilhador','lider'].includes(d.funcao)?d.funcao:'separador',entrada:String(d.entrada||''),saida:String(d.saida||''),escala:String(d.escala||''),ativo:d.ativo!==false}),
   P:(id,d)=>{const dias={};if(d.dias&&typeof d.dias==='object')for(const [k,v] of Object.entries(d.dias))if(/^\d\d$/.test(k)&&v&&typeof v==='object')dias[k]={t:v.t?1:0,p:int0(v.p),c:int0(v.c)};return {id,mes:String(d.mes||''),func:String(d.func||''),dias}},
   T:(id,d)=>{const it=(Array.isArray(d.itens)?d.itens:[]).map(i=>({produto:['coca','zero','fanta','refugo'].includes(i&&i.produto)?i.produto:'coca',pallets:int0(i&&i.pallets),caixas:int0(i&&i.caixas)})).filter(i=>i.pallets||i.caixas);
@@ -672,7 +691,7 @@ const ICON={ed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
   del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>'};
 
 let started=false,T=null,db=null,canWrite=true,ME=null,usersReady=false,logsOn=false,fsE='',fsF='',editE=null,editS=null,editF=null,delAct=null,selId=null,REM=new Map(),modoL='login',alvoR=null;
-const D={E:[],S:[],C:[],F:[],U:[],L:[],W:[],P:[],T:[]},ALVO={E:'Entrada',S:'Saída',C:'Saída conserto',F:'Refugo',W:'Funcionário',T:'Produção'};
+const D={A:[],E:[],S:[],C:[],F:[],U:[],L:[],W:[],P:[],T:[]},ALVO={E:'Entrada',S:'Saída',C:'Saída conserto',F:'Refugo',W:'Funcionário',T:'Produção'};
 const asc=(a,b)=>(a.dataRec+a.horaRec).localeCompare(b.dataRec+b.horaRec);
 
 /* ---------- saldo ----------
@@ -714,7 +733,7 @@ const RES={E:r=>`NF ${r.nf} · DT ${r.dt} · placa ${r.placa||'—'} · ${r.tran
 const SB_URL='https://rplfoqfqiixlvtaezluu.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJwbGZvcWZxaWl4bHZ0YWV6bHV1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzk0ODEsImV4cCI6MjExMTc1NTQ4MX0.N1qcrdup_8QNizZf3paL4Zz-xGLYosEH7j-sKsp208U';
 const DOM_LOGIN='usuarios.vasilhames-ciclon.app';
 const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}}):null;
-const TAB={E:'entradas',S:'saidas',C:'saidas_conserto',F:'refugo',W:'funcionarios',P:'ponto',U:'perfis',L:'logs',T:'triagem'};
+const TAB={A:'perfis_acesso',E:'entradas',S:'saidas',C:'saidas_conserto',F:'refugo',W:'funcionarios',P:'ponto',U:'perfis',L:'logs',T:'triagem'};
 const toSnake=k=>k.replace(/[A-Z]/g,c=>'_'+c.toLowerCase()),toCamel=k=>k.replace(/_([a-z])/g,(_,c)=>c.toUpperCase());
 const fromRow=r=>{const o={};for(const k in r)o[toCamel(k)]=r[k];return o};
 const toRow=r=>{const o={};for(const k in r)if(k!=='id')o[toSnake(k)]=r[k];return o};
@@ -725,19 +744,20 @@ async function carregar(t){const q=t==='L'?sb.from(TAB.L).select('*').order('em'
   const {data,error}=await q;if(error)throw error;D[t]=(data||[]).map(r=>limpar(t,r))}
 async function carregarTudo(){
   sync('','Sincronizando…');
-  try{await Promise.all(['E','S','C','F','W','P','U','T'].map(carregar));if(ME&&ME.admin)await carregar('L');sync('on','Conectado')}
+  try{await Promise.all(['A','E','S','C','F','W','P','U','T'].map(carregar));if(PODE('logs','ver'))await carregar('L');sync('on','Conectado')}
   catch(e){sync('off','Erro de conexão');$('#note').textContent='Não foi possível ler os dados. Verifique a internet e recarregue a página.'}
-  renderAll();renderC();assinar();
+  aplicarPerms();rota();renderAll();renderC();assinar();
 }
 function assinar(){
   if(canal)return;
   canal=sb.channel('vasilhames');
-  Object.entries(TAB).forEach(([t,tab])=>{if(t==='L'&&!(ME&&ME.admin))return;
+  Object.entries(TAB).forEach(([t,tab])=>{if(t==='L'&&!PODE('logs','ver'))return;
     canal.on('postgres_changes',{event:'*',schema:'public',table:tab},p=>{
       const id=String((p.new&&p.new.id)??(p.old&&p.old.id)??'');
       if(p.eventType==='DELETE')D[t]=D[t].filter(x=>x.id!==id);
       else{const r=limpar(t,p.new),i=D[t].findIndex(x=>x.id===r.id);if(t==='L'){if(i<0)D.L.unshift(r)}else if(i<0)D[t].push(r);else D[t][i]=r}
       if(t==='U'&&ME){const me=D.U.find(x=>x.id===ME.id);if(!me||!me.ativo){sair(true);return}ME=me;aplicarME(true)}
+      if((t==='A'||t==='U')&&ME){aplicarPerms();const v=VIEWS[location.hash];if(v&&!vistaOk(v))rota()}
       agendar()})});
   canal.subscribe(st=>{if(st==='SUBSCRIBED')sync('on','Conectado ao vivo');else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')sync('off','Sem atualização ao vivo')});
 }
@@ -752,7 +772,7 @@ async function gravar(t,r){
   if(error)throw error;upLocal(t,data);renderAll();
   log(old?'editou':'criou',ALVO[t],RES[t](r),old?RES[t](old):'');
 }
-async function apagar(t,id){if(!ME||(!ME.admin&&!LANC.includes(t)))return;const r=D[t].find(x=>x.id===id);if(!r)return;
+async function apagar(t,id){if(!podeT(t,'excluir'))return;const r=D[t].find(x=>x.id===id);if(!r)return;
   const {error}=await sb.from(TAB[t]).delete().eq('id',id);if(error)throw error;
   D[t]=D[t].filter(x=>x.id!==id);renderAll();log('excluiu',ALVO[t],RES[t](r))}
 async function adm(acao,dados={}){
@@ -785,9 +805,9 @@ async function iniciar(){
 }
 async function entrarApp(){trancar(false);aplicarME();await carregarTudo()}
 function aplicarME(silencioso){
-  $('#whoN').innerHTML=`<b>${esc(ME.nome)}</b>${ME.admin?' <span class="tag adm">Admin</span>':''}`;
-  $('#navC').hidden=!ME.admin;
-  if(!started){started=true;rota()}else if(location.hash==='#configuracoes'&&!ME.admin)rota();
+  $('#whoN').innerHTML=`<b>${esc(ME.nome)}</b> <span class="tag adm">${PAPEL[ME.papel]||''}</span>`;
+  aplicarPerms();
+  if(!started){started=true;rota()}else if(VIEWS[location.hash]&&!vistaOk(VIEWS[location.hash]))rota();
   if(!silencioso){renderAll();renderC()}}
 async function sair(forcado){if(ME&&!forcado)await log('saiu','Sessão','Saiu do sistema');ME=null;started=false;$('#navC').hidden=true;
   if(canal){try{sb.removeChannel(canal)}catch(e){}canal=null}
@@ -825,7 +845,7 @@ function itensHTML(list,saida){
   const linhas=list.map(i=>`<div class="item"><i class="dot" style="background:${P[i.produto].v}"></i><span>${nome(i.produto)}${saida?`<em class="tag ${i.condicao}">${COND[i.condicao]}</em>`:''}</span><span class="q">${fmt(i.pallets)} plt</span><span class="q">${fmt(i.caixas)} cx</span></div>`).join('');
   const tot=list.length>1?`<div class="item t"><i></i><span>Total</span><span class="q">${fmt(sum(list,i=>i.pallets))} plt</span><span class="q">${fmt(sum(list,i=>i.caixas))} cx</span></div>`:'';
   return `<div class="items">${linhas}${tot}</div>`}
-const acoes=(t,id)=>canWrite?`<div class="acts"><button class="btn ghost ic" data-ed="${t}" data-id="${esc(id)}" aria-label="Editar" title="Editar">${ICON.ed}</button>${ME&&(ME.admin||LANC.includes(t))?`<button class="btn ghost ic del" data-del="${t}" data-id="${esc(id)}" aria-label="Excluir" title="Excluir">${ICON.del}</button>`:''}</div>`:'';
+const acoes=(t,id)=>canWrite?`<div class="acts">${podeT(t,'editar')?`<button class="btn ghost ic" data-ed="${t}" data-id="${esc(id)}" aria-label="Editar" title="Editar">${ICON.ed}</button>`:''}${podeT(t,'excluir')?`<button class="btn ghost ic del" data-del="${t}" data-id="${esc(id)}" aria-label="Excluir" title="Excluir">${ICON.del}</button>`:''}</div>`:'';
 const kpi=(l,v,extra='')=>`<div class="kpi tilt"><span>${l}</span><b>${v}</b>${extra}</div>`;
 const un=s=>`<small class="small"> ${s}</small>`;
 function barras(get,total){return `<div class="bars">${KEYS.map(k=>{const v=get(k);return `<div class="bar"><span>${CURTO[k]}</span><div><i style="width:${total?v/total*100:0}%;background:${P[k].v}"></i></div><em>${fmt(v)}</em></div>`}).join('')}</div>`}
@@ -902,7 +922,7 @@ const chips=(id,set,fn)=>document.querySelectorAll(id+' button').forEach(b=>b.ad
 chips('#chE',v=>fsE=v,renderE);chips('#chF',v=>fsF=v,renderF);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ed)({E:abrirE,S:abrirS,C:id=>abrirS(id,null,'C'),F:abrirF,W:abrirW,T:abrirT})[b.dataset.ed](b.dataset.id);
-  if(b.dataset.del&&ME&&(ME.admin||LANC.includes(b.dataset.del))){const t=b.dataset.del,r=D[t].find(x=>x.id===b.dataset.id);if(!r)return;delAct={t,id:r.id};
+  if(b.dataset.del&&podeT(b.dataset.del,'excluir')){const t=b.dataset.del,r=D[t].find(x=>x.id===b.dataset.id);if(!r)return;delAct={t,id:r.id};
     $('#delT').textContent='Tem certeza que deseja excluir?';$('#delTxt').textContent=RES[t](r)+'. A exclusão fica no registro de atividades com seu nome, a data e a hora, e não pode ser desfeita.';$('#ovDel').classList.add('show')}
   if(b.hasAttribute('data-close'))b.closest('.ov').classList.remove('show');
   if(b.dataset.add){const t=b.dataset.add,usados=lerItens(t).map(i=>i.produto),livre=KEYS.find(k=>!usados.includes(k));addItem(t,{produto:livre||'garrafas'}).querySelector('[name=ipal]').focus()}
@@ -1028,13 +1048,13 @@ FF.addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEnt
 
 /* ---------- configurações ---------- */
 function renderC(){
-  if(!ME||!ME.admin)return;
+  if(!podeConfig())return;renderA();
   const admins=D.U.filter(u=>u.admin&&u.ativo).length;
   $('#tbU').innerHTML=[...D.U].sort((a,b)=>a.nome.localeCompare(b.nome)).map(u=>{const eu=u.id===ME.id;return `<tr>
     <td><b>${esc(u.nome)}</b>${eu?' <span class="small">(você)</span>':''}</td><td class="nw">${esc(u.usuario)}</td>
-    <td>${u.admin?'<span class="pill blue">Administrador</span>':'<span class="pill gray">Operador</span>'}</td>
+    <td><span class="pill ${PAPELC[u.papel]}">${PAPEL[u.papel]}</span></td>
     <td>${!u.ativo?'<span class="pill red">Desativado</span>':u.trocar?'<span class="pill wait">Aguardando nova senha</span>':'<span class="pill ok">Ativo</span>'}</td>
-    <td><div class="acts">${canWrite?`<button class="btn sm" data-u="senha" data-id="${esc(u.id)}">Redefinir senha</button>${eu?'':`<button class="btn sm" data-u="perfil" data-id="${esc(u.id)}"${u.admin&&admins<=1?' disabled':''}>${u.admin?'Tornar operador':'Tornar admin'}</button><button class="btn sm${u.ativo?' del':''}" data-u="ativo" data-id="${esc(u.id)}"${u.admin&&u.ativo&&admins<=1?' disabled':''}>${u.ativo?'Desativar':'Ativar'}</button>`}`:''}</div></td></tr>`}).join('');
+    <td><div class="acts">${canWrite&&(ME.admin||!u.admin)?`<button class="btn sm" data-u="senha" data-id="${esc(u.id)}">Redefinir senha</button>${eu?'':`<select class="f fsm" data-up="${esc(u.id)}" aria-label="Perfil de ${esc(u.nome)}"${u.admin&&admins<=1?' disabled':''}>${Object.keys(PAPEL).filter(k=>ME.admin||k!=='admin').map(k=>`<option value="${k}"${k===u.papel?' selected':''}>${PAPEL[k]}</option>`).join('')}</select><button class="btn sm${u.ativo?' del':''}" data-u="ativo" data-id="${esc(u.id)}"${u.admin&&u.ativo&&admins<=1?' disabled':''}>${u.ativo?'Desativar':'Ativar'}</button>`}`:''}</div></td></tr>`}).join('');
   const sel=$('#fuL'),cur=sel.value;sel.innerHTML='<option value="">Todos os usuários</option>'+D.U.map(u=>`<option value="${esc(u.id)}">${esc(u.nome)}</option>`).join('');sel.value=cur;
   const q=$('#qL').value.trim().toLowerCase(),fu=sel.value,fa=$('#faL').value,fd=$('#fdL').value;
   const list=D.L.filter(l=>(!fu||l.uid===fu)&&(!fa||(fa==='usuário'?l.alvo==='Usuário':l.acao===fa))&&(!fd||diaLocal(l.em)===fd)&&(!q||(l.resumo+' '+l.antes+' '+l.alvo).toLowerCase().includes(q))).sort((a,b)=>b.em.localeCompare(a.em));
@@ -1048,20 +1068,23 @@ function renderC(){
 ['#qL','#fdL'].forEach(s=>$(s).addEventListener('input',renderC));['#fuL','#faL'].forEach(s=>$(s).addEventListener('change',renderC));
 const FU=$('#frmU'),FR=$('#frmR');
 const uMsg=t=>{$('#uMsg').textContent=t||''};
-$('#novoU').addEventListener('click',()=>{FU.reset();$('#errU').textContent='';$('#ovU').classList.add('show');setTimeout(()=>FU.nome.focus(),40)});
+$('#novoU').addEventListener('click',()=>{FU.reset();FU.perfil.querySelector('[value=admin]').hidden=!ME.admin;$('#errU').textContent='';$('#ovU').classList.add('show');setTimeout(()=>FU.nome.focus(),40)});
 FU.addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(FU)),er=$('#errU'),u=slug(d.usuario),btn=FU.querySelector('[type=submit]');
   if(!String(d.nome||'').trim()){er.textContent='Informe o nome.';return}
   if(u.length<3){er.textContent='O usuário precisa ter pelo menos 3 letras ou números.';return}
   if(D.U.some(x=>x.usuario===u)){er.textContent='Já existe um usuário com esse nome de acesso.';return}
   if(!senhaOk(d.senha)){er.textContent='A senha precisa ter exatamente 6 caracteres.';return}
   btn.disabled=true;
-  try{await adm('criar',{nome:d.nome,usuario:u,senha:d.senha,admin:d.perfil==='adm'});await carregar('U');renderC();
-    log('criou','Usuário',`${d.nome.trim()} (${u}) como ${d.perfil==='adm'?'administrador':'operador'}`);$('#ovU').classList.remove('show')}
+  try{await adm('criar',{nome:d.nome,usuario:u,senha:d.senha,papel:d.perfil});await carregar('U');renderC();
+    log('criou','Usuário',`${d.nome.trim()} (${u}) como ${(PAPEL[d.perfil]||'').toLowerCase()}`);$('#ovU').classList.remove('show')}
   catch(x){if(x&&x.cancel){er.textContent='Alteração não salva.'}else er.textContent=x.message}finally{btn.disabled=false}});
+$('#tbU').addEventListener('change',async e=>{const sel=e.target.closest('select[data-up]');if(!sel)return;const u=D.U.find(x=>x.id===sel.dataset.up);if(!u)return;const novo=sel.value;
+  const ok=await confirmar('Mudar perfil?',`Tem certeza que deseja mudar o perfil de ${u.nome} de ${PAPEL[u.papel]} para ${PAPEL[novo]}?`,'','', 'Mudar perfil');
+  if(!ok){sel.value=u.papel;return}uMsg('');
+  try{await adm('perfil',{id:u.id,papel:novo});log('editou','Usuário',`${u.nome} (${u.usuario}) agora é ${PAPEL[novo].toLowerCase()}`,`${PAPEL[u.papel]}`);await carregar('U');renderC()}catch(x){sel.value=u.papel;uMsg(x.message)}});
 async function acaoUser(a,id){const u=D.U.find(x=>x.id===id);if(!u)return;uMsg('');
   if(a==='senha'){alvoR=u;FR.reset();$('#errR').textContent='';$('#rTxt').textContent=`Nova senha temporária para ${u.nome} (${u.usuario}).`;$('#ovR').classList.add('show');setTimeout(()=>FR.senha.focus(),40);return}
   try{
-    if(a==='perfil'){await adm('perfil',{id,admin:!u.admin});log('editou','Usuário',`${u.nome} (${u.usuario}) agora é ${u.admin?'operador':'administrador'}`)}
     if(a==='ativo'){await adm('ativo',{id,ativo:!u.ativo});log('editou','Usuário',`${u.nome} (${u.usuario}) foi ${u.ativo?'desativado':'reativado'}`)}
     await carregar('U');renderC()}catch(x){uMsg(x.message)}}
 FR.addEventListener('submit',async e=>{e.preventDefault();const s=FR.senha.value,er=$('#errR'),btn=FR.querySelector('[type=submit]');
@@ -1072,7 +1095,8 @@ FR.addEventListener('submit',async e=>{e.preventDefault();const s=FR.senha.value
 
 /* ---------- rotas ---------- */
 const VIEWS={'#dados-do-dia':'vD','#entradas':'vE','#saidas':'vS','#saida-conserto':'vSC','#refugo':'vF','#funcionarios':'vW','#producao':'v3d','#estoque-3d':'v3d','#configuracoes':'vC'};
-function rota(){let h=location.hash;if(!VIEWS[h]||(h==='#configuracoes'&&!(ME&&ME.admin)))h='#entradas';
+const vistaOk=v=>!ME||(v==='vC'?podeConfig():!VIEW_A[v]||PODE(VIEW_A[v],'ver'));
+function rota(){let h=location.hash;if(!VIEWS[h]||!vistaOk(VIEWS[h]))h=['#entradas','#saidas','#producao','#dados-do-dia','#saida-conserto','#refugo','#funcionarios','#configuracoes'].find(x=>vistaOk(VIEWS[x]))||'#entradas';
   const v=VIEWS[h];Object.values(VIEWS).forEach(x=>$('#'+x).hidden=x!==v);
   [['navD','vD'],['navE','vE'],['navS','vS'],['navSC','vSC'],['navF','vF'],['navW','vW'],['nav3d','v3d'],['navC','vC']].forEach(([n,x])=>$('#'+n).setAttribute('aria-current',x===v?'page':'false'));
   if(v==='v3d'){init3d();if(T){T.resize();build()}renderProd()}if(v==='vE')initHero();if(v==='vC')renderC();if(v==='vD')renderDia();if(v==='vW')renderW();
@@ -1262,7 +1286,7 @@ function renderW(){
   const head=`<tr><th class="nm">Funcionário</th>${days.map(x=>`<th class="dc${x.we?' we':''}${x.hj?' hj':''}"><span>${'DSTQQSS'[x.dow]}</span>${+x.d}</th>`).join('')}<th class="tt">Dias</th><th class="tt">Produzido</th></tr>`;
   const body=lista.map(w=>{const pd=(pontoDe(w.id)||{dias:{}}).dias,st=stat(w),sep=w.funcao==='separador';
     return `<tr><th class="nm"><b>${esc(w.nome)}</b><span class="fn f-${w.funcao}">${FUN[w.funcao].replace(' (ajudante)','')}</span></th>${days.map(x=>{const v=pd[x.d],on=v&&v.t;
-      const dis=x.fut||!canWrite?'disabled':'';
+      const dis=x.fut||!canWrite||!PODE('funcionarios','lancar')?'disabled':'';
       return `<td class="dc${x.we?' we':''}${x.hj?' hj':''}">${sep?`<input class="ci${on?' on':''}" type="text" inputmode="numeric" maxlength="4" autocomplete="off" data-ci="${esc(w.id)}" data-d="${x.d}" value="${on?(v.p||0):''}" ${dis} aria-label="Pallets produzidos por ${esc(w.nome)} no dia ${+x.d}">`
         :`<button type="button" class="cd${on?' on f-'+w.funcao:''}" data-cal="${esc(w.id)}" data-d="${x.d}" ${dis} aria-label="${esc(w.nome)}, dia ${+x.d}${on?', trabalhou':''}">${on?'✓':''}</button>`}</td>`}).join('')}
       <td class="tt"><b>${st.dias}</b></td><td class="tt">${sep?`<b>${fmt(st.p)}</b> <span class="small">plt</span>`:'<span class="small">—</span>'}</td></tr>`}).join('');
@@ -1337,8 +1361,8 @@ function lerT(){return TPROD.map(k=>({produto:k,pallets:int0(FT['p_'+k].value),c
 function totT(){const it=lerT(),s=saldo({skipT:editT});
   $('#trTot').innerHTML=`Total separado: <b>${fmt(sum(it,i=>i.pallets))}</b> pallets · <b>${fmt(sum(it,i=>i.caixas))}</b> caixas`;
   $('#trDisp').innerHTML=`Não triadas disponíveis: <b>${fmt(Math.max(0,s.est.garrafas.p))}</b> plt · ${fmt(Math.max(0,s.est.garrafas.c))} cx`}
-function resetT(){editT=null;FT.reset();FT.data.value=hoje();FT.hora.value=agoraH();$('#trBtn').textContent='Lançar produção';$('#trCancel').hidden=true;$('#errT').textContent='';totT()}
-function abrirT(id){const t=D.T.find(x=>x.id===id);if(!t)return;resetT();editT=id;FT.data.value=t.data;FT.hora.value=t.hora;FT.obs.value=t.obs;
+function resetT(){editT=null;if(ME&&!PODE('producao','lancar'))$('#triagem').hidden=true;FT.reset();FT.data.value=hoje();FT.hora.value=agoraH();$('#trBtn').textContent='Lançar produção';$('#trCancel').hidden=true;$('#errT').textContent='';totT()}
+function abrirT(id){const t=D.T.find(x=>x.id===id);if(!t)return;resetT();$('#triagem').hidden=false;editT=id;FT.data.value=t.data;FT.hora.value=t.hora;FT.obs.value=t.obs;
   t.itens.forEach(i=>{FT['p_'+i.produto].value=i.pallets||'';FT['c_'+i.produto].value=i.caixas||''});
   $('#trBtn').textContent='Salvar alterações';$('#trCancel').hidden=false;totT();
   if(location.hash!=='#producao')location.hash='#producao';setTimeout(()=>$('#triagem').scrollIntoView({behavior:'smooth',block:'start'}),60)}
@@ -1356,6 +1380,63 @@ function renderT(){
   if(!FT.contains(document.activeElement))totT();
 }
 resetT();
+
+/* ---------- perfis de acesso ---------- */
+const PAPEL={admin:'Administrador',gerente:'Gerente',operador:'Operador'},PAPELC={admin:'blue',gerente:'ok',operador:'gray'};
+const AREAS=[
+  {k:'dia',n:'Dados do dia (relatório)',a:['ver']},
+  {k:'entradas',n:'Entradas',a:['ver','lancar','editar','excluir']},
+  {k:'saidas',n:'Saídas',a:['ver','lancar','editar','excluir']},
+  {k:'conserto',n:'Saída conserto',a:['ver','lancar','editar','excluir']},
+  {k:'refugo',n:'Refugo',a:['ver','lancar','editar','excluir']},
+  {k:'producao',n:'Produção e estoque',a:['ver','lancar','editar','excluir']},
+  {k:'funcionarios',n:'Funcionários e calendário',a:['ver','lancar','editar','excluir']},
+  {k:'exportar',n:'Baixar PDF, PNG e planilha',a:['permitir']},
+  {k:'logs',n:'Ver registro de atividades',a:['ver']},
+  {k:'usuarios',n:'Gerenciar usuários e senhas',a:['permitir']}];
+const ACAO={ver:'Ver',lancar:'Lançar',editar:'Editar',excluir:'Excluir',permitir:'Permitir'};
+const AREA_T={E:'entradas',S:'saidas',C:'conserto',F:'refugo',T:'producao',W:'funcionarios'};
+const VIEW_A={vD:'dia',vE:'entradas',vS:'saidas',vSC:'conserto',vF:'refugo',v3d:'producao',vW:'funcionarios'};
+function PODE(area,acao){if(!ME)return false;if(ME.admin)return true;const p=D.A.find(x=>x.id===ME.papel);return !!(p&&p.perms&&p.perms[area]&&p.perms[area][acao])}
+const podeT=(t,acao)=>PODE(AREA_T[t],acao);
+const podeConfig=()=>ME&&(ME.admin||PODE('logs','ver')||PODE('usuarios','permitir'));
+function aplicarPerms(){
+  if(!ME)return;
+  [['navD','vD'],['navE','vE'],['navS','vS'],['navSC','vSC'],['navF','vF'],['nav3d','v3d'],['navW','vW']].forEach(([n,v])=>{$('#'+n).hidden=!PODE(VIEW_A[v],'ver')});
+  $('#navC').hidden=!podeConfig();
+  const vis=(sel,on)=>document.querySelectorAll(sel).forEach(e=>e.hidden=!on);
+  vis('#novoE,#novoE2',PODE('entradas','lancar'));vis('#novoS,#novoS2',PODE('saidas','lancar'));vis('#novoSC,#novoSC2',PODE('conserto','lancar'));
+  vis('#novoF2',PODE('refugo','lancar'));vis('#novoW,#novoW2',PODE('funcionarios','lancar'));vis('#triagem',PODE('producao','lancar')||!!editT);
+  vis('.xlsBtn,#dPng,#dPdf',PODE('exportar','permitir'));
+  vis('#secU',ME.admin||PODE('usuarios','permitir'));vis('#secL',PODE('logs','ver'));vis('#secA',ME.admin);
+  $('#cfgSub').textContent=ME.admin?'Usuários, liberação de perfis e o registro de tudo o que foi feito no sistema.':'Usuários e registro de atividades, conforme o seu perfil.';
+}
+/* matriz de liberação */
+let papelM='gerente',permsM=null;
+function renderA(){
+  if(!ME||!ME.admin)return;
+  const p=D.A.find(x=>x.id===papelM);if(!permsM||permsM.id!==papelM)permsM={id:papelM,perms:JSON.parse(JSON.stringify(p?p.perms:{}))};
+  document.querySelectorAll('#aPapel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===papelM));
+  const sw=(ar,c)=>{const on=!!(permsM.perms[ar.k]&&permsM.perms[ar.k][c]);return `<label class="sw"><input type="checkbox" data-a="${ar.k}" data-c="${c}"${on?' checked':''} aria-label="${ar.n}: ${ACAO[c]}"><span></span></label>`};
+  $('#tbA').innerHTML=AREAS.map(ar=>ar.a.length===1?`<tr><td><b>${ar.n}</b></td><td class="c1" colspan="4">${sw(ar,ar.a[0])} <span class="small">${ACAO[ar.a[0]]}</span></td></tr>`
+    :`<tr><td><b>${ar.n}</b></td>${['ver','lancar','editar','excluir'].map(c=>`<td class="c">${sw(ar,c)}</td>`).join('')}</tr>`).join('');
+  $('#aSalvar').disabled=JSON.stringify(permsM.perms)===JSON.stringify(p?p.perms:{});
+}
+$('#aPapel').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;papelM=b.dataset.p;permsM=null;$('#aMsg').textContent='';renderA()});
+$('#tbA').addEventListener('change',e=>{const i=e.target.closest('input[data-a]');if(!i)return;const a=i.dataset.a,c=i.dataset.c;
+  permsM.perms[a]=permsM.perms[a]||{};permsM.perms[a][c]=i.checked;
+  if(c==='ver'&&!i.checked&&AREAS.find(x=>x.k===a).a.length>1)['lancar','editar','excluir'].forEach(k=>permsM.perms[a][k]=false);
+  if(['lancar','editar','excluir'].includes(c)&&i.checked)permsM.perms[a].ver=true;
+  renderA()});
+$('#aDesfazer').addEventListener('click',()=>{permsM=null;$('#aMsg').textContent='';renderA()});
+$('#aSalvar').addEventListener('click',async()=>{
+  const p=D.A.find(x=>x.id===papelM),antes=resumoPerm(p?p.perms:{}),depois=resumoPerm(permsM.perms);
+  const ok=await confirmar('Salvar liberação?',`Tem certeza que deseja mudar o que o perfil ${PAPEL[papelM]} pode fazer? Vale na hora para todos os usuários desse perfil e fica no registro de atividades.`,antes,depois,'Salvar liberação');if(!ok)return;
+  const btn=$('#aSalvar');btn.disabled=true;
+  try{const {data,error}=await sb.from('perfis_acesso').update({perms:permsM.perms,atualizado_em:new Date().toISOString()}).eq('id',papelM).select().single();if(error)throw error;
+    upLocal('A',data);log('editou','Liberação de perfis',`${PAPEL[papelM]}: ${depois}`,antes);permsM=null;$('#aMsg').textContent='Liberação salva.';renderA();aplicarPerms()}
+  catch(x){$('#aMsg').textContent='Não foi possível salvar. Tente de novo.';btn.disabled=false}});
+function resumoPerm(pm){return AREAS.map(ar=>{const on=ar.a.filter(c=>pm[ar.k]&&pm[ar.k][c]);return `${ar.n}: ${on.length?on.map(c=>ACAO[c].toLowerCase()).join(', '):'nada'}`}).join(' · ')}
 
 /* ---------- confirmação antes de alterar ou excluir ---------- */
 let confRes=null;
